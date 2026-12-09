@@ -126,22 +126,23 @@ interface FarmSpec {
 }
 const FARMS: FarmSpec[] = [
   { code: "SH01", name: "Fazenda Santa Helena", city: "Rio Verde", state: "GO", area: 2450, planted: 1180, prefix: "SH",
-    animals: 200, pens: 6, lots: [
+    animals: 220, pens: 4, lots: [
       { code: "L01", name: "Recria machos", cats: ["GAR"] },
       { code: "L02", name: "Recria fêmeas", cats: ["NOV"] },
       { code: "L03", name: "Matrizes", cats: ["VACA", "TOURO"] },
       { code: "L04", name: "Engorda pasto", cats: ["BOI", "BOI_G"] },
       { code: "L05", name: "Bezerros desmama", cats: ["BEZ_M", "BEZ_F"] },
+      { code: "L06", name: "Garrotes para confinamento", cats: ["GAR", "BOI"] },
     ] },
   { code: "BE02", name: "Fazenda Boa Esperança", city: "Campo Grande", state: "MS", area: 3820, planted: 940, prefix: "BE",
-    animals: 180, pens: 4, lots: [
+    animals: 170, pens: 2, lots: [
       { code: "L01", name: "Cria", cats: ["VACA", "BEZ_M", "BEZ_F", "TOURO"] },
       { code: "L02", name: "Recria", cats: ["GAR", "NOV"] },
       { code: "L03", name: "Terminação", cats: ["BOI", "BOI_G"] },
       { code: "L04", name: "Novilhas reposição", cats: ["NOV"] },
     ] },
   { code: "SJ03", name: "Fazenda São José do Cerrado", city: "Sorriso", state: "MT", area: 1680, planted: 1250, prefix: "SJ",
-    animals: 120, pens: 0, lots: [
+    animals: 110, pens: 0, lots: [
       { code: "L01", name: "Recria geral", cats: ["GAR", "NOV"] },
       { code: "L02", name: "Engorda", cats: ["BOI", "BOI_G"] },
       { code: "L03", name: "Vacas", cats: ["VACA", "TOURO", "BEZ_M", "BEZ_F"] },
@@ -367,14 +368,14 @@ async function main() {
       name: `Curral ${p}`, capacity: pick([60, 80, 100, 120]), area_m2: pick([1200, 1600, 2000, 2400]), trough_length_m: pick([30, 40, 50]) });
   }
   // garante capacidade suficiente nos currais que receberão lotes
-  penRows[0].capacity = 100; penRows[1].capacity = 80; penRows[2].capacity = 80; penRows[6].capacity = 80;
+  penRows[0].capacity = 60; penRows[1].capacity = 40; penRows[2].capacity = 40; penRows[4].capacity = 50;
   await insertBatches("pens", penRows);
 
   const feedlotPlans = [
-    { farm: "SH01", pen: penRows[0], code: "CF-SH-2026-04", start: 68, heads: 72, status: "ativo", diet: "TERM", target: 560 },
-    { farm: "SH01", pen: penRows[1], code: "CF-SH-2026-05", start: 26, heads: 48, status: "ativo", diet: "ADAPT", target: 540 },
-    { farm: "SH01", pen: penRows[2], code: "CF-SH-2026-02", start: 200, heads: 40, status: "encerrado", end: 100, diet: "TERM", target: 550 },
-    { farm: "BE02", pen: penRows[6], code: "CF-BE-2026-03", start: 45, heads: 42, status: "ativo", diet: "CRESC", target: 530 },
+    { farm: "SH01", pen: penRows[2], code: "CF-SH-2026-02", start: 200, heads: 25, status: "encerrado", end: 100, diet: "TERM", target: 550 },
+    { farm: "SH01", pen: penRows[0], code: "CF-SH-2026-04", start: 68, heads: 50, status: "ativo", diet: "TERM", target: 560 },
+    { farm: "SH01", pen: penRows[1], code: "CF-SH-2026-05", start: 26, heads: 25, status: "ativo", diet: "ADAPT", target: 540 },
+    { farm: "BE02", pen: penRows[4], code: "CF-BE-2026-03", start: 45, heads: 42, status: "ativo", diet: "CRESC", target: 530 },
   ] as const;
 
   const used = new Set<string>();

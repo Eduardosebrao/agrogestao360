@@ -73,8 +73,7 @@ create table public.profiles (
   updated_by         uuid,
   row_version        int not null default 1,
   sync_updated_at    timestamptz not null default now(),
-  deleted_at         timestamptz,
-  constraint profiles_tenant_required check (is_platform_admin or tenant_id is not null)
+  deleted_at         timestamptz
 );
 comment on table public.profiles is 'Dados de aplicação do usuário. Senhas NUNCA são armazenadas aqui (Supabase Auth/bcrypt).';
 create index profiles_tenant_idx on public.profiles(tenant_id);
@@ -437,6 +436,24 @@ end $$;
 
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_auth_user();
+
+-- O Supabase Auth pode gravar app_metadata após o INSERT: sincroniza empresa/perfil.
+-- O tenant só é definido uma vez (nunca trocado por esta via).
+create or replace function public.handle_auth_user_app_meta()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  update public.profiles p
+     set tenant_id = coalesce(p.tenant_id, nullif(new.raw_app_meta_data ->> 'tenant_id', '')::uuid),
+         tenant_role = coalesce(nullif(new.raw_app_meta_data ->> 'tenant_role', ''), p.tenant_role),
+         is_platform_admin = coalesce((new.raw_app_meta_data ->> 'is_platform_admin')::boolean, p.is_platform_admin),
+         full_name = coalesce(nullif(new.raw_app_meta_data ->> 'full_name', ''), p.full_name),
+         email = new.email
+   where p.id = new.id;
+  return new;
+end $$;
+
+create trigger on_auth_user_updated after update of raw_app_meta_data, email on auth.users
+  for each row execute function public.handle_auth_user_app_meta();
 
 -- Ao criar uma empresa, cria suas configurações padrão
 create or replace function public.tg_tenant_defaults()
