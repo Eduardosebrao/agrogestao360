@@ -24,7 +24,7 @@ export function WeightEvolutionChart({ data, height = 280 }: { data: { month: st
         <YAxis tick={axis} tickLine={false} axisLine={false} width={48} tickFormatter={(v) => formatNumber(v)} domain={["auto", "auto"]} />
         <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => formatMonth(String(l))}
           formatter={(v, n) => [n === "avg_weight_kg" ? `${formatNumber(v, 1, 1)} kg` : formatNumber(v), n === "avg_weight_kg" ? "Peso médio" : "Pesagens"]} />
-        <Line type="monotone" dataKey="avg_weight_kg" stroke="var(--chart-1)" strokeWidth={2.5} dot={{ r: 3 }} activeDot={{ r: 5 }} />
+        <Line isAnimationActive={false} type="monotone" dataKey="avg_weight_kg" stroke="var(--chart-1)" strokeWidth={2.5} dot={{ r: 3 }} activeDot={{ r: 5 }} />
       </LineChart>
     </ResponsiveContainer>
   );
@@ -41,7 +41,7 @@ export function AnimalWeightChart({ data, height = 260, target }: { data: { date
         <YAxis tick={axis} tickLine={false} axisLine={false} width={48} domain={["auto", "auto"]} />
         <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${formatNumber(v, 1, 1)} kg`, "Peso"]} />
         {target ? <ReferenceLine y={target} stroke="var(--chart-4)" strokeDasharray="4 4" label={{ value: "Peso alvo", fontSize: 11, fill: "var(--muted-foreground)" }} /> : null}
-        <Line type="monotone" dataKey="weight" stroke="var(--chart-1)" strokeWidth={2.5} dot={{ r: 4 }} />
+        <Line isAnimationActive={false} type="monotone" dataKey="weight" stroke="var(--chart-1)" strokeWidth={2.5} dot={{ r: 4 }} />
       </LineChart>
     </ResponsiveContainer>
   );
@@ -70,7 +70,7 @@ export function SimpleBarChart({
           </>
         )}
         <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--muted)" }} formatter={(v) => [fmt(v), ""]} separator="" />
-        <Bar dataKey={dataKey} fill={color} radius={horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]} maxBarSize={48} />
+        <Bar isAnimationActive={false} dataKey={dataKey} fill={color} radius={horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]} maxBarSize={48} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -82,7 +82,7 @@ export function DonutChart({ data, height = 260 }: { data: { name: string; total
   return (
     <ResponsiveContainer width="100%" height={height}>
       <PieChart>
-        <Pie data={data} dataKey="total" nameKey="name" innerRadius="55%" outerRadius="85%" paddingAngle={2} strokeWidth={0}>
+        <Pie isAnimationActive={false} data={data} dataKey="total" nameKey="name" innerRadius="55%" outerRadius="85%" paddingAngle={2} strokeWidth={0}>
           {data.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
         </Pie>
         <Tooltip contentStyle={tooltipStyle} formatter={(v, n) => [`${formatNumber(v)} (${formatNumber((Number(v) / sum) * 100, 0, 1)}%)`, n]} />
