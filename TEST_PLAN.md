@@ -19,7 +19,7 @@ Os testes de banco simulam o usuário exatamente como o PostgREST (`set local ro
 ### Banco e RLS (14)
 - Empresa B não enxerga fazendas, animais, pesagens, vacinações, confinamento, auditoria ou usuários da empresa A.
 - Empresa B não insere, não altera, não seleciona fazenda nem registra pesagem em dados da empresa A; dashboard retorna zero.
-- Dashboard consolidado da empresa A considera exatamente seus 500 animais e 3 fazendas.
+- Dashboard consolidado da empresa A considera exatamente o rebanho e as 3 fazendas da empresa A.
 - Anônimo sem acesso a nenhuma tabela.
 - Admin da plataforma não lê rebanho de clientes.
 - Consulta lê mas não grava; operador restrito à sua fazenda e sem permissão para fazenda/vacinação; gerente não vê fazenda não vinculada.

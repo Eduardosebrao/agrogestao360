@@ -6,6 +6,7 @@ let c: Client;
 let SH01: string, BE02: string, SJ03: string;
 let category: string;
 let animalSH: string;
+let totalA: number; // animais ativos da empresa A contados sem RLS (superusuário)
 
 beforeAll(async () => {
   c = await connect();
@@ -13,6 +14,7 @@ beforeAll(async () => {
   BE02 = await farmId(c, "BE02");
   SJ03 = await farmId(c, "SJ03");
   category = (await c.query("select id from animal_categories where code = 'BOI' and tenant_id is null")).rows[0].id;
+  totalA = await count(c, "select count(*) from animals where farm_id = any($1) and deleted_at is null and status = 'ativo'", [[SH01, BE02, SJ03]]);
   animalSH = (await c.query("select id from animals where farm_id = $1 and status = 'ativo' and deleted_at is null order by ear_tag limit 1", [SH01])).rows[0].id;
 });
 afterAll(async () => c?.end());
@@ -48,12 +50,13 @@ describe("isolamento entre empresas (multi-tenant)", () => {
     });
   });
 
-  it("dashboard consolidado da empresa A considera só os seus 500 animais", async () => {
+  it("dashboard consolidado da empresa A considera exatamente o rebanho da empresa A", async () => {
+    expect(totalA).toBeGreaterThanOrEqual(500); // seed DEMO (+ animais criados pelos testes e2e)
     await as(c, DEMO("proprietario"), async () => {
-      expect(await count(c, "select count(*) from animals where deleted_at is null")).toBe(500);
+      expect(await count(c, "select count(*) from animals where deleted_at is null and status = 'ativo'")).toBe(totalA);
       const r = await c.query("select dashboard_summary(null) as d");
       expect(Number(r.rows[0].d.total_farms)).toBe(3);
-      expect(Number(r.rows[0].d.total_animals)).toBe(500);
+      expect(Number(r.rows[0].d.total_animals)).toBe(totalA);
     });
   });
 
@@ -75,7 +78,7 @@ describe("isolamento entre empresas (multi-tenant)", () => {
 describe("permissões por perfil dentro da empresa", () => {
   it("usuário de consulta lê, mas não grava", async () => {
     await as(c, DEMO("consulta"), async () => {
-      expect(await count(c, "select count(*) from animals")).toBe(500);
+      expect(await count(c, "select count(*) from animals where deleted_at is null and status = 'ativo'")).toBe(totalA);
       expect(await sqlError(c, () => newAnimal(SH01, "CONSULTA-1"))).toBe("42501");
       expect((await c.query("update animals set notes = 'x' where id = $1", [animalSH])).rowCount).toBe(0);
       expect(await sqlError(c, () => c.query("select register_weighing($1, 400)", [animalSH]))).toBe("42501");
