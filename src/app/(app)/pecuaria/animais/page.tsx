@@ -105,7 +105,7 @@ export default async function AnimalsPage({ searchParams }: PageProps<"/pecuaria
                 {animals.map((a) => (
                   <TR key={a.id}>
                     <TD>
-                      <Link href={`/pecuaria/animais/${a.id}`} className="font-semibold text-primary hover:underline">{a.ear_tag}</Link>
+                      <Link href={`/pecuaria/animais/${a.id}`} className="whitespace-nowrap font-semibold text-primary hover:underline">{a.ear_tag}</Link>
                       {a.name && <span className="ml-1.5 text-xs text-muted-foreground">{a.name}</span>}
                       {a.active_feedlot_lot_code && <Badge variant="info" className="ml-2">Confinado</Badge>}
                     </TD>
