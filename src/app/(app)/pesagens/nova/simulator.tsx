@@ -70,7 +70,7 @@ export function WeighingSimulator({
   async function readWeight() {
     if (!animal) return;
     setBusy(true);
-    const days = animal.last_weighing_at ? Math.max(1, (Date.now() - new Date(animal.last_weighing_at).getTime()) / 86400000) : 30;
+    const days = daysSince(animal.last_weighing_at);
     const expected = Number(animal.last_weight_kg ?? 300) + Number(animal.gmd_kg ?? 0.6) * days;
     const sc = new SimulatedScale({ id: scaleId, name: scale?.name ?? "Balança simulada", connectionType: "simulador" }, () => expected);
     const off = sc.onReading(setLive);
@@ -193,4 +193,10 @@ export function WeighingSimulator({
       </div>
     </div>
   );
+}
+
+/** Dias desde a última pesagem (mínimo 1; 30 quando não há pesagem). */
+function daysSince(iso: string | null | undefined): number {
+  if (!iso) return 30;
+  return Math.max(1, (Date.now() - new Date(iso).getTime()) / 86400000);
 }

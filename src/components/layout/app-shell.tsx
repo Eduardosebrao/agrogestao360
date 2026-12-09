@@ -103,23 +103,32 @@ function SidebarNav({ items, collapsed, onNavigate }: { items: NavItem[]; collap
   );
 }
 
+const SIDEBAR_KEY = "ag360.sidebar";
+const SIDEBAR_EVENT = "ag360-sidebar";
+function subscribeSidebar(cb: () => void) {
+  window.addEventListener(SIDEBAR_EVENT, cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener(SIDEBAR_EVENT, cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+function readSidebar() {
+  return localStorage.getItem(SIDEBAR_KEY) === "1";
+}
+
 export function AppShell({
   permissions, header, children, demoBanner,
 }: {
   permissions: Permission[]; header: React.ReactNode; children: React.ReactNode; demoBanner?: boolean;
 }) {
-  const [collapsed, setCollapsed] = React.useState(false);
+  const collapsed = React.useSyncExternalStore(subscribeSidebar, readSidebar, () => false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const items = React.useMemo(() => filterNav(NAV, new Set(permissions)), [permissions]);
 
-  React.useEffect(() => {
-    setCollapsed(localStorage.getItem("ag360.sidebar") === "1");
-  }, []);
   const toggle = () => {
-    setCollapsed((c) => {
-      localStorage.setItem("ag360.sidebar", c ? "0" : "1");
-      return !c;
-    });
+    localStorage.setItem(SIDEBAR_KEY, collapsed ? "0" : "1");
+    window.dispatchEvent(new Event(SIDEBAR_EVENT));
   };
 
   return (
