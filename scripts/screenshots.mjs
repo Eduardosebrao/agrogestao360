@@ -4,7 +4,7 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const OUT = process.env.OUT ?? "/tmp/shots";
 const routes = process.argv.slice(2).length ? process.argv.slice(2) : ["/dashboard"];
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] });
-const page = await browser.newPage({ viewport: { width: Number(process.env.W ?? 1440), height: 900 } });
+const page = await browser.newPage({ locale: "pt-BR", viewport: { width: Number(process.env.W ?? 1440), height: 900 } });
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));

@@ -31,7 +31,7 @@ export function StatCard({
             </>
           ) : (
             <>
-              <p className="mt-1.5 truncate text-2xl font-semibold tracking-tight">{value}</p>
+              <p className="mt-1.5 text-2xl leading-tight font-semibold tracking-tight">{value}</p>
               {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
             </>
           )}

@@ -233,6 +233,8 @@ async function main() {
   const weighRows: Record<string, unknown>[] = [];
   const moveRows: Record<string, unknown>[] = [];
   let rfidSeq = 100000;
+  const pastureByAnimal = new Map<string, { date: Date; kg: number }[]>();
+  const removeAfter = new Map<string, Date>(); // pesagens de pasto posteriores à entrada no confinamento são descartadas
 
   for (const f of FARMS) {
     const lots = lotByFarm(f.code);
@@ -274,8 +276,9 @@ async function main() {
         notes: null, created_by: operatorId, created_at: entry.toISOString(),
       });
       for (const w of weights) {
+        pastureByAnimal.set(id, [...(pastureByAnimal.get(id) ?? []), { date: w.date, kg: w.kg }]);
         weighRows.push({ tenant_id: tenantId, farm_id: farmId[f.code], animal_id: id, lot_id: lot.id, weight_kg: w.kg,
-          weighed_at: ts(w.date), source: "manual", created_by: operatorId });
+          weighed_at: ts(w.date), source: "manual", created_by: operatorId, _pasture: true });
       }
       // animais comprados passaram pela quarentena e foram movidos ao lote atual
       if (bought) {
@@ -398,7 +401,12 @@ async function main() {
     for (const a of chosen) {
       used.add(a.id);
       const entryDate = new Date(start.getTime() + int(0, 2) * 86400000);
-      const entryKg = round(between(360, 430), 1);
+      const before = (pastureByAnimal.get(a.id) ?? []).filter((w) => w.date < entryDate);
+      const lastBefore = before[before.length - 1];
+      const entryKg = lastBefore
+        ? round(Math.min(470, Math.max(330, lastBefore.kg + 0.5 * diffDays(entryDate, lastBefore.date))), 1)
+        : round(between(360, 430), 1);
+      removeAfter.set(a.id, entryDate);
       const exitDate = end;
       const gmd = between(1.25, 1.75);
       const lastDay = exitDate ?? daysAgo(int(1, 6));
@@ -434,8 +442,12 @@ async function main() {
       }
     }
   }
-  console.log(`Inserindo ${weighRows.length} pesagens...`);
-  await insertBatches("weighings", weighRows);
+  const finalWeighings = weighRows.filter((w) => {
+    const cut = removeAfter.get(w.animal_id as string);
+    return !cut || !w._pasture || new Date(w.weighed_at as string) < cut;
+  }).map(({ _pasture, ...rest }) => { void _pasture; return rest; });
+  console.log(`Inserindo ${finalWeighings.length} pesagens...`);
+  await insertBatches("weighings", finalWeighings);
   // feedlot_animals: lote encerrado — inserir como ativo e depois aplicar saída? O trigger só valida ativos.
   console.log(`Inserindo ${faRows.length} entradas em confinamento e ${feedRows.length} tratos...`);
   // para lotes encerrados, o trigger de capacidade exige lote ativo; inserimos antes de encerrar

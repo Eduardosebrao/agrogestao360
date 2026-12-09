@@ -1014,6 +1014,16 @@ isOneToOne: false
                            },
 "set_active_farm":
 { Args: { "p_farm_id": string }; Returns: undefined
+                           },
+"weighing_lot_indicators":
+{ Args: { "p_category_id"?: string,"p_end"?: string,"p_farm_id"?: string,"p_lot_id"?: string,"p_start"?: string }; Returns: {
+              "avg_gain_kg": number,"avg_weight_kg": number,"farm_name": string,"gmd_kg": number,"gmd_sample": number,"head_count": number,"lot_code": string,"lot_id": string,"weighings": number
+            }[]
+                           },
+"weight_distribution":
+{ Args: { "p_category_id"?: string,"p_farm_id"?: string,"p_lot_id"?: string }; Returns: {
+              "range_label": string,"range_order": number,"total": number
+            }[]
                            }
           }
           Enums: {
