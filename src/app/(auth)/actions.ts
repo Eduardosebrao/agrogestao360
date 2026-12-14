@@ -20,7 +20,17 @@ export async function signInAction(_: ActionState, formData: FormData): Promise<
   if (error) {
     // Mensagem genérica: não revela se o e-mail existe.
     const rate = /rate|too many/i.test(error.message);
-    return { ok: false, message: rate ? "Muitas tentativas. Aguarde alguns minutos e tente novamente." : "E-mail ou senha inválidos." };
+    if (rate) return { ok: false, message: "Muitas tentativas. Aguarde alguns minutos e tente novamente." };
+    // Falhas de configuração/rede não são credenciais inválidas: mensagem distinta ajuda o suporte.
+    const credenciais = error.code === "invalid_credentials" || /invalid login credentials/i.test(error.message);
+    if (!credenciais && (error.status === 0 || error.status === undefined || error.status >= 500 || /api key/i.test(error.message))) {
+      console.error("Falha no login (configuração ou rede):", error.status, error.code, error.message);
+      return { ok: false, message: "Não foi possível conectar ao serviço de autenticação. Tente novamente em instantes; se persistir, avise o administrador." };
+    }
+    if (/email not confirmed/i.test(error.message)) {
+      return { ok: false, message: "E-mail ainda não confirmado. Verifique sua caixa de entrada." };
+    }
+    return { ok: false, message: "E-mail ou senha inválidos." };
   }
   const { data: access } = await supabase.rpc("register_access");
   const result = access as { ok: boolean; reason?: string } | null;

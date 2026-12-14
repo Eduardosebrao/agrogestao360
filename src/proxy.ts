@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/recuperar-senha", "/redefinir-senha", "/auth"];
+const PUBLIC_PATHS = ["/login", "/recuperar-senha", "/redefinir-senha", "/auth", "/api/saude"];
 
 /**
  * Proxy (antigo middleware): renova a sessão Supabase (refresh token) a cada

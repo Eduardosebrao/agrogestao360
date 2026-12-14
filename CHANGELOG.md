@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.1] — 2026-12-14 — Publicação de testes
+### Adicionado
+- Rota `/api/saude` (pública, sem segredos) que mostra se as variáveis do Supabase estão configuradas e se a API de autenticação aceita a chave pública. Ajuda a diagnosticar implantações na Vercel.
+### Alterado
+- Login: falhas de configuração ou de rede deixam de aparecer como "E-mail ou senha inválidos" e passam a ter mensagem própria (registrada no log do servidor).
+
 ## [0.2.0] — 2026-12-14 — Extensões aprovadas (EXT-01..03)
 Itens aprovados pelo Eduardo em 14/12/2026 após comparação com um sistema de referência (só funcionalidades; o visual continua próprio).
 ### Adicionado
