@@ -43,6 +43,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"animal_exits": {
+                  Row: {
+                    "animal_id": string,"batch_id": string | null,"cause": string | null,"client_request_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"destination": string | null,"exit_date": string,"exit_type": string,"farm_id": string,"id": string,"lot_id": string | null,"notes": string | null,"previous_status": string,"row_version": number,"sync_updated_at": string,"tenant_id": string,"updated_at": string,"updated_by": string | null,"weight_kg": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "animal_id": string,"batch_id"?: string | null,"cause"?: string | null,"client_request_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"destination"?: string | null,"exit_date": string,"exit_type": string,"farm_id": string,"id"?: string,"lot_id"?: string | null,"notes"?: string | null,"previous_status"?: string,"row_version"?: number,"sync_updated_at"?: string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"weight_kg"?: number | null
+                  }
+                  Update: {
+                    "animal_id"?: string,"batch_id"?: string | null,"cause"?: string | null,"client_request_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"destination"?: string | null,"exit_date"?: string,"exit_type"?: string,"farm_id"?: string,"id"?: string,"lot_id"?: string | null,"notes"?: string | null,"previous_status"?: string,"row_version"?: number,"sync_updated_at"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"weight_kg"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "animal_exits_animal_fk"
+      columns: ["animal_id","farm_id"]
+isOneToOne: false
+      referencedRelation: "animals"
+      referencedColumns: ["id","farm_id"]
+    },{
+      foreignKeyName: "animal_exits_animal_fk"
+      columns: ["animal_id","farm_id"]
+isOneToOne: false
+      referencedRelation: "v_animal_performance"
+      referencedColumns: ["animal_id","farm_id"]
+    },{
+      foreignKeyName: "animal_exits_animal_fk"
+      columns: ["animal_id","farm_id"]
+isOneToOne: false
+      referencedRelation: "v_animals"
+      referencedColumns: ["id","farm_id"]
+    },{
+      foreignKeyName: "animal_exits_lot_fk"
+      columns: ["lot_id","farm_id"]
+isOneToOne: false
+      referencedRelation: "lots"
+      referencedColumns: ["id","farm_id"]
+    },{
+      foreignKeyName: "animal_exits_lot_fk"
+      columns: ["lot_id","farm_id"]
+isOneToOne: false
+      referencedRelation: "v_lot_summary"
+      referencedColumns: ["id","farm_id"]
+    },{
+      foreignKeyName: "animal_exits_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"animal_movements": {
                   Row: {
                     "animal_id": string,"batch_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"farm_id": string,"from_lot_id": string | null,"id": string,"movement_date": string,"reason": string | null,"row_version": number,"sync_updated_at": string,"tenant_id": string,"to_lot_id": string | null,"updated_at": string,"updated_by": string | null
@@ -808,7 +858,57 @@ isOneToOne: false
                 }
           }
           Views: {
-            "v_animal_performance": {
+            "v_animal_exits": {
+                  Row: {
+                    "animal_id": string,"batch_id": string | null,"category_id": string,"category_name": string,"cause": string | null,"created_at": string,"destination": string | null,"ear_tag": string,"exit_date": string,"exit_type": string,"farm_code": string,"farm_id": string,"farm_name": string,"id": string,"lot_code": string | null,"lot_id": string | null,"notes": string | null,"rfid": string | null,"row_version": number,"sex": string,"tenant_id": string,"weight_kg": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "animal_exits_animal_fk"
+      columns: ["animal_id","farm_id"]
+isOneToOne: false
+      referencedRelation: "animals"
+      referencedColumns: ["id","farm_id"]
+    },{
+      foreignKeyName: "animal_exits_animal_fk"
+      columns: ["animal_id","farm_id"]
+isOneToOne: false
+      referencedRelation: "v_animal_performance"
+      referencedColumns: ["animal_id","farm_id"]
+    },{
+      foreignKeyName: "animal_exits_animal_fk"
+      columns: ["animal_id","farm_id"]
+isOneToOne: false
+      referencedRelation: "v_animals"
+      referencedColumns: ["id","farm_id"]
+    },{
+      foreignKeyName: "animal_exits_lot_fk"
+      columns: ["lot_id","farm_id"]
+isOneToOne: false
+      referencedRelation: "lots"
+      referencedColumns: ["id","farm_id"]
+    },{
+      foreignKeyName: "animal_exits_lot_fk"
+      columns: ["lot_id","farm_id"]
+isOneToOne: false
+      referencedRelation: "v_lot_summary"
+      referencedColumns: ["id","farm_id"]
+    },{
+      foreignKeyName: "animal_exits_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "animals_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "animal_categories"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"v_animal_performance": {
                   Row: {
                     "animal_id": string,"days_between": number | null,"farm_id": string,"first_weighed_at": string | null,"first_weight_kg": number | null,"gmd_kg": number | null,"last_weighed_at": string | null,"last_weight_kg": number | null,"tenant_id": string,"total_gain_kg": number | null,"weighings_count": number | null
                   }
@@ -967,11 +1067,17 @@ isOneToOne: false
 "apply_standard_triggers":
 { Args: { "p_audit": boolean,"p_table": unknown,"p_with_farm": boolean }; Returns: undefined
                            },
+"cancel_exit":
+{ Args: { "p_exit_id": string }; Returns: undefined
+                           },
 "current_profile_tenant":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "dashboard_summary":
 { Args: { "p_category_id"?: string,"p_end"?: string,"p_farm_id"?: string,"p_lot_id"?: string,"p_start"?: string }; Returns: Json
+                           },
+"exit_status":
+{ Args: { "p_exit_type": string }; Returns: string
                            },
 "farm_role":
 { Args: { "p_farm_id": string }; Returns: string
@@ -994,6 +1100,14 @@ isOneToOne: false
 "has_tenant_permission":
 { Args: { "p_permission": string }; Returns: boolean
                            },
+"health_agenda":
+{ Args: { "p_days"?: number,"p_farm_id"?: string,"p_overdue_days"?: number }; Returns: {
+              "animal_ids": (string)[],"animals": number,"due_date": string,"farm_id": string,"farm_name": string,"kind": string,"lot_code": string,"lot_id": string,"overdue": boolean,"product_id": string,"product_name": string
+            }[]
+                           },
+"import_animals":
+{ Args: { "p_farm_id": string,"p_rows": Json }; Returns: number
+                           },
 "is_platform_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -1009,8 +1123,14 @@ isOneToOne: false
 "register_access":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"register_exits":
+{ Args: { "p_animal_ids": (string)[],"p_cause"?: string,"p_client_request_id"?: string,"p_destination"?: string,"p_exit_date": string,"p_exit_type": string,"p_notes"?: string,"p_weights"?: (number)[] }; Returns: number
+                           },
 "register_weighing":
 { Args: { "p_animal_id": string,"p_client_request_id"?: string,"p_equipment_id"?: string,"p_notes"?: string,"p_rfid_read"?: string,"p_source"?: string,"p_weighed_at"?: string,"p_weight_kg": number }; Returns: string
+                           },
+"register_weighings":
+{ Args: { "p_animal_ids": (string)[],"p_client_request_id"?: string,"p_notes"?: string,"p_weighed_at"?: string,"p_weights": (number)[] }; Returns: number
                            },
 "set_active_farm":
 { Args: { "p_farm_id": string }; Returns: undefined

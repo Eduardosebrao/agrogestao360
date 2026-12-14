@@ -10,7 +10,8 @@ Todos os indicadores são calculados no banco (views/RPCs com `security_invoker`
 | Área total / plantada | `sum(total_area_ha)` / `sum(planted_area_ha)` |
 | Peso médio | média de `animals.last_weight_kg` (último peso registrado de cada animal ativo com pesagem) |
 | GMD médio (kg/dia) | para cada animal com ≥ 2 pesagens no período: `(peso da última − peso da primeira) ÷ (dias entre elas)`; depois média simples entre os animais. Exibe também a amostra (nº de animais) |
-| Mortalidade | **indisponível** — o MVP não tem processo de registro de óbitos (ASSUMPTIONS.md #4) |
+| Mortalidade (%) | `mortes no período ÷ (animais ativos hoje + saídas de qualquer tipo no período) × 100`, com os filtros de fazenda, lote (lote do animal na saída) e categoria. Mortes = `animal_exits` do tipo `morte`, não estornadas. O card mostra também o nº de mortes e a base |
+| Agenda sanitária | previsões de `next_dose_date` (vacinas) e `next_application_date` (vermífugos) entre hoje − 30 e hoje + 30 dias, sem nova aplicação do mesmo produto no animal depois do registro que gerou a previsão; somente animais ativos; agrupado por data, produto, fazenda e lote |
 | Evolução de peso | média mensal de `weight_kg` das pesagens do período |
 | Próximas doses (dashboard) | vacinações com próxima dose nos próximos 30 dias. Nas telas de sanidade o destaque usa o parâmetro `alerta_dias_proxima_dose` (padrão 15) |
 

@@ -39,6 +39,7 @@ Mantidas pelos triggers `tg_set_row_metadata` (metadados + controle de versão),
 | `feedlot_lots` | lotes de confinamento | curral e data de início obrigatórios; um lote ativo por curral |
 | `feedlot_animals` | animais no confinamento | peso e data de entrada; um confinamento ativo por animal; capacidade do curral validada com lock |
 | `feedings` | trato diário | dieta, quantidade (> 0) e data obrigatórias; data dentro do período do lote; nº de cabeças registrado |
+| `animal_exits` | saídas do rebanho (venda, morte, perda, transferência, outro) | uma saída vigente por animal; causa obrigatória para morte/perda; data não futura; guarda o lote na saída; estorno = `deleted_at`; `client_request_id` |
 | `audit_logs` | auditoria | somente leitura via RLS (`audit.view`) |
 | `sync_devices`, `sync_operations` | preparação para sincronização mobile | `client_request_id` único por empresa |
 
@@ -55,8 +56,13 @@ Integridade entre fazendas: FKs compostas `(registro_id, farm_id)` impedem, por 
 | `feedlot_remove_animal`, `feedlot_close_lot` | saída e encerramento |
 | `dashboard_summary(fazenda, início, fim, lote, categoria)` | US-004/021/022 |
 | `weighing_lot_indicators(...)`, `weight_distribution(...)` | US-013 indicadores |
+| `register_exits(ids[], tipo, data, causa, destino, obs, pesos[], client_request_id)` | EXT-01, transacional e idempotente; encerra confinamento e muda o status do animal |
+| `cancel_exit(saida)` | EXT-01, estorno (reativa o animal) |
+| `register_weighings(ids[], pesos[], data, client_request_id, obs)` | EXT-02, pesagem em lote (tudo ou nada), reaproveita `register_weighing` |
+| `import_animals(fazenda, linhas jsonb)` | EXT-02, importação de planilha (tudo ou nada; erro indica a linha) |
+| `health_agenda(fazenda, dias, dias_atraso)` | EXT-03, agenda sanitária (security invoker) |
 
-Views (`security_invoker`, respeitam RLS): `v_animals`, `v_animal_performance`, `v_lot_summary`, `v_pen_occupancy`, `v_feedlot_lot_indicators`, `v_health_history`.
+Views (`security_invoker`, respeitam RLS): `v_animals`, `v_animal_performance`, `v_lot_summary`, `v_pen_occupancy`, `v_feedlot_lot_indicators`, `v_health_history`, `v_animal_exits`.
 
 ## RLS
 - Funções `SECURITY DEFINER` estáveis: `current_profile_tenant()`, `accessible_farm_ids()`, `has_farm_access(farm)`, `farm_role(farm)`, `has_permission(perm, farm)`, `has_tenant_permission(perm)`.

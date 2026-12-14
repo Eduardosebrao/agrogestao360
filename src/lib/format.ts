@@ -102,3 +102,9 @@ export const WEIGHING_SOURCE_LABEL: Record<string, string> = {
   manual: "Manual", simulador: "Simulador (SIMULAÇÃO)", balanca_tcp: "Balança TCP/IP",
   balanca_bluetooth: "Balança Bluetooth", entrada_confinamento: "Entrada confinamento", importacao: "Importação",
 };
+export const EXIT_TYPE_LABEL: Record<string, string> = {
+  venda: "Venda", morte: "Morte", perda: "Perda / desaparecimento", transferencia: "Transferência externa", outro: "Outro",
+};
+export const ANIMAL_STATUS_LABEL: Record<string, string> = {
+  ativo: "Ativo", vendido: "Vendido", morto: "Morto", transferido: "Transferido", inativo: "Inativo",
+};

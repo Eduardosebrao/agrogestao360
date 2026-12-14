@@ -6,6 +6,7 @@ export const PERMISSIONS = [
   "animals.write",
   "lots.write",
   "movements.write",
+  "exits.write",
   "weighings.write",
   "weighings.delete",
   "health.write",

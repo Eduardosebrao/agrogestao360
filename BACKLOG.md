@@ -25,10 +25,19 @@ Verificação: testes automatizados (unit/db/e2e — ver TEST_PLAN.md) e confer�
 | US-018 | Inserir Animal no Confinamento | ✅ | Peso e data de entrada (gera pesagem de entrada); ocupação do curral atualizada e capacidade bloqueada no banco. |
 | US-019 | Registrar Trato | ✅ | Dieta, quantidade e data obrigatórias; nº de cabeças registrado no dia. |
 | US-020 | Indicadores do Confinamento | ✅ | GMD, dias de cocho, peso médio, consumo médio (docs/INDICADORES.md). |
-| US-021 | Dashboard de Rebanho | 🟡 | Total de animais, peso médio e GMD médio ✅. **Mortalidade exibida como "indisponível"**: o backlog não prevê registro de óbitos (ver ASSUMPTIONS.md). |
+| US-021 | Dashboard de Rebanho | ✅ | Total de animais, peso médio, GMD médio e **mortalidade** (calculada a partir das saídas por morte — EXT-01, desde 14/12/2026). |
 | US-022 | Dashboard de Confinamento | ✅ | Animais confinados, peso médio, lotes ativos, ocupação, dias de cocho, consumo, GMD. |
 | US-023 | Operar Sem Internet | ⏳ | Segunda entrega (app mobile). Base pronta: UUIDs (podem ser gerados no dispositivo), `client_request_id`, `row_version`, `sync_updated_at`. |
 | US-024 | Sincronizar Dados | ⏳ | Segunda entrega. Base pronta: conflito por `row_version` (SQLSTATE 40001), tabelas `sync_devices`/`sync_operations`, índices de sincronização. |
+
+## Extensões aprovadas em 14/12/2026
+Pedidas pelo Eduardo após comparação com um sistema de referência (somente funcionalidades; visual próprio).
+
+| ID | Título | Status | Critérios / observações |
+|---|---|---|---|
+| EXT-01 | Saídas e mortes | ✅ | Venda, morte, perda, transferência externa, outro; um ou vários animais; causa obrigatória para morte/perda; data não futura; animal sai do rebanho ativo e do confinamento; estorno; auditoria; permissão `exits.write`; libera a mortalidade da US-021. |
+| EXT-02 | Ações em lote e planilhas | ✅ | Seleção na listagem → trocar de lote, pesar (pesagem em lote), vacinar, vermifugar, registrar saída. Importação CSV com modelo, prévia e erros por linha (tudo ou nada). Exportação CSV com os filtros da tela. |
+| EXT-03 | Agenda sanitária no dashboard | ✅ | Próximas aplicações (30 dias) e atrasadas pendentes, por data/produto/lote, com atalho para registrar a aplicação. |
 
 ## Definição de Pronto — situação
 | Item | Situação |
