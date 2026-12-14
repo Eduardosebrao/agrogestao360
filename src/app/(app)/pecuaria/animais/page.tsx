@@ -33,13 +33,14 @@ export default async function AnimalsPage({ searchParams }: PageProps<"/pecuaria
   const page = Number(sp(params, "pagina") ?? 1) || 1;
   const { from, to } = pageRange(page);
 
-  const [{ data: animals, count }, categories, lots] = await Promise.all([
+  const [{ data: animals, count }, categories, lots, { data: owners }] = await Promise.all([
     applyAnimalFilters(supabase.from("v_animals")
       .select("id, ear_tag, rfid, name, sex, category_name, lot_code, farm_id, farm_name, last_weight_kg, last_weighing_at, birth_date, age_months, status, active_feedlot_lot_code", { count: "exact" })
       .in("farm_id", session.scopeFarmIds), filters)
       .order("ear_tag").range(from, to),
     getCategories(supabase),
     getLots(supabase, session.scopeFarmIds, false),
+    supabase.from("owners").select("id, name").is("deleted_at", null).order("name"),
   ]);
   const canWrite = can(session, "animals.write");
   const multiFarm = session.scopeFarmIds.length > 1;
@@ -48,7 +49,7 @@ export default async function AnimalsPage({ searchParams }: PageProps<"/pecuaria
   const perms = {
     move: can(session, "movements.write"), weigh: can(session, "weighings.write"),
     health: can(session, "health.write"), exit: can(session, "exits.write"),
-    remove: can(session, "records.delete"),
+    remove: can(session, "records.delete"), owners: can(session, "owners.manage"),
   };
   const selectable = onlyActive && Object.values(perms).some(Boolean);
   const exportQs = new URLSearchParams(Object.entries(filters).filter(([, v]) => v) as [string, string][]).toString();
@@ -92,6 +93,14 @@ export default async function AnimalsPage({ searchParams }: PageProps<"/pecuaria
               <option value="">Todos</option><option value="sim">Confinados</option>
             </NativeSelect>
           </FilterField>
+          {!!owners?.length && (
+            <FilterField label="Sócio" className="sm:w-48">
+              <NativeSelect name="socio" defaultValue={filters.socio ?? ""}>
+                <option value="">Todos</option>
+                {owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+              </NativeSelect>
+            </FilterField>
+          )}
           <FilterField label="Situação" className="sm:w-36">
             <NativeSelect name="situacao" defaultValue={filters.situacao ?? ""}>
               <option value="">Ativos</option>

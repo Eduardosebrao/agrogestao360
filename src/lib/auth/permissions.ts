@@ -2,6 +2,7 @@
 export const PERMISSIONS = [
   "dashboard.view",
   "farms.manage",
+  "owners.manage",
   "animals.view",
   "animals.write",
   "lots.write",

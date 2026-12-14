@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeftRight, LogOut, Scale, Syringe, Bug, X, Trash2 } from "lucide-react";
+import { ArrowLeftRight, LogOut, Scale, Syringe, Bug, X, Trash2, Users } from "lucide-react";
 import { ConfirmAction } from "@/components/app/confirm-action";
 import { deleteRecordsAction } from "@/app/(app)/exclusao-actions";
 import { Checkbox } from "@/components/ui/input";
@@ -52,7 +52,7 @@ export function PageCheck({ items }: { items: { id: string; farmId: string }[] }
   return <Checkbox checked={all} onChange={() => set(items, !all)} aria-label="Selecionar todos os animais da página" />;
 }
 
-export interface BulkPermissions { move: boolean; weigh: boolean; health: boolean; exit: boolean; remove: boolean }
+export interface BulkPermissions { move: boolean; weigh: boolean; health: boolean; exit: boolean; remove: boolean; owners: boolean }
 
 export function BulkBar({ perms }: { perms: BulkPermissions }) {
   const { selected, clear } = useSelection();
@@ -66,6 +66,7 @@ export function BulkBar({ perms }: { perms: BulkPermissions }) {
     perms.health && { href: `/sanidade/vacinacao/nova?animais=${ids}`, label: "Vacinar", icon: Syringe },
     perms.health && { href: `/sanidade/vermifugacao/nova?animais=${ids}`, label: "Vermifugar", icon: Bug },
     perms.exit && { href: `/pecuaria/saidas/nova?animais=${ids}`, label: "Registrar saída", icon: LogOut },
+    perms.owners && { href: `/pecuaria/animais/socios?animais=${ids}`, label: "Definir sócios", icon: Users },
   ].filter(Boolean) as { href: string; label: string; icon: typeof Scale }[];
   return (
     <div role="region" aria-label="Ações em lote"

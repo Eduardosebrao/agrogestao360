@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0] — 2026-12-16 — Sócios e proprietários (EXT-05)
+Pedido do Eduardo em 14/12/2026: fazendas e animais podem ter mais de um dono, com percentual.
+### Adicionado
+- **Cadastro de sócios** (*Fazendas › Sócios e proprietários*): nome, CPF/CNPJ, contato, ativo/inativo. Mostra por sócio as fazendas e percentuais, os animais ativos em que tem participação e as cabeças equivalentes.
+- **Sócios da fazenda:** na página da fazenda, informe cada sócio e o percentual (ex.: 70% / 30%). A soma tem que dar 100%.
+- **Sócios do animal:** por padrão o animal pertence aos sócios da fazenda. Na ficha do animal ou selecionando vários na lista (*Definir sócios*), é possível dar sócios próprios (ex.: 50% de uma pessoa e 50% de outra) ou voltar a seguir a fazenda.
+- Filtro **Sócio** na lista de animais.
+- Regras no banco: soma 100% verificada ao gravar, permissão nova `owners.manage` (proprietário e administrador da fazenda), RLS e auditoria.
+### Alterado
+- O campo "Responsável / proprietário" da fazenda virou um sócio com 100% (migração automática) e saiu do formulário.
+- Seed de demonstração: limpeza (`--reset`) passa a remover também as saídas de animais.
+
 ## [0.3.0] — 2026-12-15 — Exclusão de registros (EXT-04)
 Pedido do Eduardo em 14/12/2026: "não existe a possibilidade de deletar dados".
 ### Adicionado

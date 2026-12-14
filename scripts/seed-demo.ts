@@ -75,8 +75,8 @@ async function resetDemo() {
   if (!tenants?.length) return;
   const ids = tenants.map((t) => t.id);
   console.log(`Removendo ${ids.length} empresa(s) DEMO...`);
-  const order = ["feedings", "feedlot_animals", "feedlot_lots", "pens", "diets", "vaccinations", "dewormings",
-    "health_products", "weighings", "equipment", "animal_movements", "animals", "lots", "animal_categories",
+  const order = ["animal_owners", "farm_owners", "owners", "feedings", "feedlot_animals", "feedlot_lots", "pens", "diets", "vaccinations", "dewormings",
+    "health_products", "weighings", "equipment", "animal_movements", "animal_exits", "animals", "lots", "animal_categories",
     "user_farms", "sync_operations", "sync_devices", "tenant_settings"];
   // perfis apontam para fazendas (active_farm_id)
   await must(sb.from("profiles").update({ active_farm_id: null }).in("tenant_id", ids), "clear active farm");
@@ -461,6 +461,26 @@ async function main() {
     await must(sb.from("feedlot_lots").update({ status: "encerrado", end_date: iso(daysAgo(p.end)) })
       .eq("code", p.code).eq("tenant_id", tenantId), "close");
   }
+
+  // --- Sócios / proprietários (EXT-05) ------------------------------------------
+  const owners = await must(sb.from("owners").insert([
+    { tenant_id: tenantId, name: "Carlos Almeida", document: "000.000.001-91", created_by: ownerId },
+    { tenant_id: tenantId, name: "Mariana Almeida", created_by: ownerId },
+    { tenant_id: tenantId, name: "Paulo Nogueira", phone: "(64) 99999-0000", notes: "Sócio em parte das matrizes", created_by: ownerId },
+  ]).select("id,name"), "owners");
+  const ownerOf = Object.fromEntries(owners!.map((o) => [o.name, o.id])) as Record<string, string>;
+  const farmShares: [string, string, number][] = [
+    [F1, "Carlos Almeida", 100], [F2, "Carlos Almeida", 60], [F2, "Mariana Almeida", 40], [F3, "Carlos Almeida", 100],
+  ];
+  for (const f of [F1, F2, F3]) {
+    await insertBatches("farm_owners", farmShares.filter(([id]) => id === f)
+      .map(([farm_id, name, share_pct]) => ({ tenant_id: tenantId, farm_id, owner_id: ownerOf[name], share_pct, created_by: ownerId })));
+  }
+  // 12 vacas da primeira fazenda são 50% do Paulo Nogueira
+  const sharedCows = animals.filter((a) => a.farm === F1 && a.cat === "VACA").slice(0, 12);
+  await insertBatches("animal_owners", sharedCows.flatMap((a) => ["Carlos Almeida", "Paulo Nogueira"].map((name) => ({
+    tenant_id: tenantId, farm_id: a.farm, animal_id: a.id, owner_id: ownerOf[name], share_pct: 50, created_by: ownerId,
+  }))));
 
   // --- Segunda empresa (para demonstrar isolamento multi-tenant) -----------------
   const tenantB = await must(sb.from("tenants").insert({ name: "Pecuária Horizonte (DEMO B)", legal_name: "Empresa fictícia B", is_demo: true })

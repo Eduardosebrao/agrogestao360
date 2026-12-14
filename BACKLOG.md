@@ -39,6 +39,7 @@ Pedidas pelo Eduardo após comparação com um sistema de referência (somente f
 | EXT-02 | Ações em lote e planilhas | ✅ | Seleção na listagem → trocar de lote, pesar (pesagem em lote), vacinar, vermifugar, registrar saída. Importação CSV com modelo, prévia e erros por linha (tudo ou nada). Exportação CSV com os filtros da tela. |
 | EXT-03 | Agenda sanitária no dashboard | ✅ | Próximas aplicações (30 dias) e atrasadas pendentes, por data/produto/lote, com atalho para registrar a aplicação. |
 | EXT-04 | Exclusão de registros lançados por engano | ✅ | Pedido de 14/12/2026. Exclusão lógica com confirmação e auditoria; somente proprietário/administrador (`records.delete`); dependentes excluídos juntos ou exclusão bloqueada com orientação; exclusão de animais em lote; "Limpar dados da fazenda" (proprietário, confirma digitando o código). Usuários continuam com *inativar* (não há exclusão). |
+| EXT-05 | Sócios / proprietários de fazendas e animais | ✅ | Pedido de 14/12/2026. Cadastro de sócios (pessoas ou empresas, sem login); participação (%) por fazenda e por animal com soma 100% garantida no banco; animal sem sócios próprios segue os da fazenda; definir sócios de vários animais de uma vez; filtro de animais por sócio; resumo por sócio (fazendas, animais, cabeças equivalentes). Permissão `owners.manage` (proprietário e administrador da fazenda). |
 
 ## Definição de Pronto — situação
 | Item | Situação |

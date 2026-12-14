@@ -38,7 +38,7 @@ export function likeTerm(term: string) {
   return term.replace(/[%_,()*\\]/g, " ").trim();
 }
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Lista de identificadores enviada por query string (ex.: ?animais=id1,id2) — usada pelas ações em lote. */
 export function idsParam(params: Record<string, string | string[] | undefined>, key: string, max = 500): string[] {
