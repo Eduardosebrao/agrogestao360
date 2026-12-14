@@ -1,7 +1,9 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeftRight, LogOut, Scale, Syringe, Bug, X } from "lucide-react";
+import { ArrowLeftRight, LogOut, Scale, Syringe, Bug, X, Trash2 } from "lucide-react";
+import { ConfirmAction } from "@/components/app/confirm-action";
+import { deleteRecordsAction } from "@/app/(app)/exclusao-actions";
 import { Checkbox } from "@/components/ui/input";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -50,7 +52,7 @@ export function PageCheck({ items }: { items: { id: string; farmId: string }[] }
   return <Checkbox checked={all} onChange={() => set(items, !all)} aria-label="Selecionar todos os animais da página" />;
 }
 
-export interface BulkPermissions { move: boolean; weigh: boolean; health: boolean; exit: boolean }
+export interface BulkPermissions { move: boolean; weigh: boolean; health: boolean; exit: boolean; remove: boolean }
 
 export function BulkBar({ perms }: { perms: BulkPermissions }) {
   const { selected, clear } = useSelection();
@@ -76,6 +78,14 @@ export function BulkBar({ perms }: { perms: BulkPermissions }) {
           <a.icon /> {a.label}
         </Link>
       ))}
+      {!mixed && perms.remove && (
+        <ConfirmAction variant="outline" size="sm" confirmVariant="destructive" confirmLabel="Excluir animais"
+          title={`Excluir ${selected.size} animal(is)?`}
+          description="Use para apagar animais cadastrados por engano ou de teste. Pesagens, vacinações, movimentações e demais históricos desses animais também deixam de aparecer. Para venda ou morte, use Registrar saída. Os registros ficam guardados na auditoria."
+          onConfirm={async () => { const r = await deleteRecordsAction("animal", [...selected.keys()]); if (r.ok) clear(); return r; }}>
+          <Trash2 className="text-destructive" /> Excluir
+        </ConfirmAction>
+      )}
       <Button variant="ghost" size="sm" className="ml-auto" onClick={clear}><X /> Limpar seleção</Button>
     </div>
   );

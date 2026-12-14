@@ -9,6 +9,7 @@ export const PERMISSIONS = [
   "exits.write",
   "weighings.write",
   "weighings.delete",
+  "records.delete",
   "health.write",
   "health_products.manage",
   "feedlot.manage",

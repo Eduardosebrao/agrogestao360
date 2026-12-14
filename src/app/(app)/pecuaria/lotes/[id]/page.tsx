@@ -11,6 +11,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Table, THead, TBody, TR, TH, TD } from "@/components/ui/table";
 import { StatCard } from "@/components/app/stat-card";
 import { EmptyState } from "@/components/app/empty-state";
+import { DeleteRecordButton } from "@/components/app/delete-record-button";
 import { LotForm } from "../lot-form";
 import { formatDate, formatKg, formatNumber, SEX_LABEL } from "@/lib/format";
 
@@ -39,9 +40,12 @@ export default async function LotPage({ params }: PageProps<"/pecuaria/lotes/[id
     <>
       <PageHeader title={`Lote ${lot.code}`} description={`${lot.name ?? ""} · ${summary?.farm_name ?? ""}`}
         breadcrumbs={[{ label: "Lotes", href: "/pecuaria/lotes" }, { label: lot.code }]}
-        actions={can(session, "movements.write", lot.farm_id) && (
-          <Link href={`/pecuaria/movimentacoes/nova?origem=${lot.id}`} className={buttonVariants()}><ArrowLeftRight /> Movimentar animais deste lote</Link>
-        )} />
+        actions={<>
+          {can(session, "records.delete", lot.farm_id) && <DeleteRecordButton entity="lot" id={lot.id} label={lot.code} redirectTo="/pecuaria/lotes" details="Só é possível excluir lotes sem animais ativos. O histórico de movimentações e pesagens já feitas continua preservado." />}
+          {can(session, "movements.write", lot.farm_id) && (
+            <Link href={`/pecuaria/movimentacoes/nova?origem=${lot.id}`} className={buttonVariants()}><ArrowLeftRight /> Movimentar animais deste lote</Link>
+          )}
+        </>} />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <StatCard label="Cabeças" value={formatNumber(summary?.head_count ?? 0)} />
         <StatCard label="Peso médio (último peso)" value={formatKg(summary?.avg_weight_kg)} tone="green" />

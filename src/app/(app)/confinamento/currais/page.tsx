@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/app/empty-state";
 import { FormDialog } from "@/components/app/form-dialog";
 import { OccupancyBar } from "../occupancy-bar";
 import { PenForm } from "../forms";
+import { DeleteRecordButton } from "@/components/app/delete-record-button";
 import { formatNumber } from "@/lib/format";
 import Link from "next/link";
 
@@ -40,8 +41,12 @@ export default async function PensPage() {
                   <TD><OccupancyBar occupied={p.occupied ?? 0} capacity={p.capacity ?? 0} /></TD>
                   <TD>{p.active_lot_id ? <Link className="text-primary hover:underline" href={`/confinamento/lotes/${p.active_lot_id}`}>{p.active_lot_code}</Link> : <span className="text-muted-foreground">Livre</span>}</TD>
                   <TD><ActiveBadge active={!!p.active} /></TD>
-                  <TD className="text-right">{can(session, "feedlot.manage", p.farm_id) && (
+                  <TD className="whitespace-nowrap text-right">{can(session, "feedlot.manage", p.farm_id) && (
                     <FormDialog title={`Editar curral ${p.code}`} edit wide><PenForm farms={farms} pen={p as never} /></FormDialog>
+                  )}
+                  {can(session, "records.delete", p.farm_id) && (
+                    <DeleteRecordButton compact entity="pen" id={p.id!} label={p.code ?? ""}
+                      details="Só é possível excluir currais que nunca receberam lotes de confinamento. Se o curral já foi usado, prefira inativá-lo em Editar." />
                   )}</TD>
                 </TR>
               ))}

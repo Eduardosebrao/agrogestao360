@@ -13,6 +13,7 @@ import { FilterBar, FilterField } from "@/components/app/filter-bar";
 import { Pagination, pageRange } from "@/components/app/pagination";
 import { EmptyState } from "@/components/app/empty-state";
 import { HealthForm } from "./health-form";
+import { DeleteRecordButton } from "@/components/app/delete-record-button";
 import { addDaysISO, formatDate, todayISO } from "@/lib/format";
 
 type Kind = "vacina" | "vermifugo";
@@ -77,7 +78,7 @@ export async function HealthListPage({ kind, searchParams }: { kind: Kind; searc
         {!rows?.length ? <EmptyState icon={Syringe} title={`Nenhuma ${kind === "vacina" ? "vacinação" : "vermifugação"} encontrada`} /> : (
           <>
             <Table>
-              <THead><TR><TH>Aplicação</TH><TH>Animal</TH><TH>Produto</TH><TH>Dose</TH><TH>Responsável</TH><TH>Fazenda</TH><TH>Próxima aplicação</TH></TR></THead>
+              <THead><TR><TH>Aplicação</TH><TH>Animal</TH><TH>Produto</TH><TH>Dose</TH><TH>Responsável</TH><TH>Fazenda</TH><TH>Próxima aplicação</TH><TH /></TR></THead>
               <TBody>
                 {rows.map((r) => {
                   const row = r as unknown as Record<string, unknown> & { id: string; applied_at: string; dose: string | null; responsible_name: string | null; farm_id: string };
@@ -93,6 +94,10 @@ export async function HealthListPage({ kind, searchParams }: { kind: Kind; searc
                       <TD>{row.responsible_name ?? "—"}</TD>
                       <TD className="text-muted-foreground">{farmCode.get(row.farm_id)}</TD>
                       <TD>{next ? (soon ? <Badge variant="warning">{formatDate(next)}</Badge> : next < todayISO() ? <Badge variant="destructive">{formatDate(next)}</Badge> : formatDate(next)) : "—"}</TD>
+                      <TD className="text-right">{can(session, "records.delete", row.farm_id) && (
+                        <DeleteRecordButton compact entity={kind === "vacina" ? "vaccination" : "deworming"} id={row.id}
+                          label={`de ${formatDate(row.applied_at)} (${animal?.ear_tag ?? ""})`} />
+                      )}</TD>
                     </TR>
                   );
                 })}

@@ -12,6 +12,7 @@ import { Table, THead, TBody, TR, TH, TD } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatCard } from "@/components/app/stat-card";
 import { EmptyState } from "@/components/app/empty-state";
+import { DeleteRecordButton } from "@/components/app/delete-record-button";
 import { AnimalWeightChart } from "@/components/charts/charts";
 import {
   ANIMAL_STATUS_LABEL, EXIT_TYPE_LABEL, formatDate, formatDateTime, formatGmd, formatKg, formatNumber, ORIGIN_LABEL, SEX_LABEL, WEIGHING_SOURCE_LABEL,
@@ -72,6 +73,10 @@ export default async function AnimalPage({ params }: PageProps<"/pecuaria/animai
           {active && can(session, "exits.write", a.farm_id) && <Link href={`/pecuaria/saidas/nova?animal=${a.id}`} className={buttonVariants({ variant: "outline" })}><LogOut /> Registrar saída</Link>}
           {active && can(session, "weighings.write", a.farm_id) && <Link href={`/pesagens/nova?animal=${a.id}`} className={buttonVariants({ variant: "outline" })}><Scale /> Pesar</Link>}
           {active && can(session, "movements.write", a.farm_id) && <Link href={`/pecuaria/movimentacoes/nova?animal=${a.id}`} className={buttonVariants({ variant: "outline" })}><ArrowLeftRight /> Movimentar</Link>}
+          {can(session, "records.delete", a.farm_id) && (
+            <DeleteRecordButton entity="animal" id={a.id!} label={a.ear_tag ?? ""} redirectTo="/pecuaria/animais"
+              details="Pesagens, vacinações, movimentações e demais históricos deste animal também deixam de aparecer. Para venda ou morte, use Registrar saída." />
+          )}
           {can(session, "animals.write", a.farm_id) && <Link href={`/pecuaria/animais/${a.id}/editar`} className={buttonVariants()}><Pencil /> Editar</Link>}
         </>}
       />

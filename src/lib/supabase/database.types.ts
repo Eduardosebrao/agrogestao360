@@ -1070,11 +1070,20 @@ isOneToOne: false
 "cancel_exit":
 { Args: { "p_exit_id": string }; Returns: undefined
                            },
+"clear_farm_data":
+{ Args: { "p_confirm_code": string,"p_farm_id": string }; Returns: Json
+                           },
 "current_profile_tenant":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "dashboard_summary":
 { Args: { "p_category_id"?: string,"p_end"?: string,"p_farm_id"?: string,"p_lot_id"?: string,"p_start"?: string }; Returns: Json
+                           },
+"delete_record":
+{ Args: { "p_entity": string,"p_id": string }; Returns: Json
+                           },
+"delete_records":
+{ Args: { "p_entity": string,"p_ids": (string)[] }; Returns: Json
                            },
 "exit_status":
 { Args: { "p_exit_type": string }; Returns: string
@@ -1134,6 +1143,9 @@ isOneToOne: false
                            },
 "set_active_farm":
 { Args: { "p_farm_id": string }; Returns: undefined
+                           },
+"soft_delete_where":
+{ Args: { "p_id": string,"p_table": string,"p_where": string }; Returns: number
                            },
 "weighing_lot_indicators":
 { Args: { "p_category_id"?: string,"p_end"?: string,"p_farm_id"?: string,"p_lot_id"?: string,"p_start"?: string }; Returns: {

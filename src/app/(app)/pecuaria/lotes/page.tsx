@@ -12,6 +12,7 @@ import { Table, THead, TBody, TR, TH, TD } from "@/components/ui/table";
 import { FilterBar, FilterField } from "@/components/app/filter-bar";
 import { ActiveBadge } from "@/components/app/status-badge";
 import { EmptyState } from "@/components/app/empty-state";
+import { DeleteRecordButton } from "@/components/app/delete-record-button";
 import { formatKg, formatNumber } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Lotes" };
@@ -58,7 +59,8 @@ export default async function LotsPage({ searchParams }: PageProps<"/pecuaria/lo
                   <TD className="text-right font-medium">{formatNumber(l.head_count)}</TD>
                   <TD className="text-right">{formatKg(l.avg_weight_kg)}</TD>
                   <TD><ActiveBadge active={!!l.active} /></TD>
-                  <TD className="text-right"><Link href={`/pecuaria/lotes/${l.id}`} className={buttonVariants({ variant: "ghost", size: "sm" })}>Detalhes</Link></TD>
+                  <TD className="whitespace-nowrap text-right"><Link href={`/pecuaria/lotes/${l.id}`} className={buttonVariants({ variant: "ghost", size: "sm" })}>Detalhes</Link>
+                    {can(session, "records.delete", l.farm_id) && <DeleteRecordButton compact entity="lot" id={l.id!} label={l.code ?? ""} details="Só é possível excluir lotes sem animais ativos. O histórico de movimentações e pesagens já feitas continua preservado." />}</TD>
                 </TR>
               ))}
             </TBody>
