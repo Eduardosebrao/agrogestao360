@@ -19,11 +19,13 @@ export const NAV: NavItem[] = [
       { label: "Animais", href: "/pecuaria/animais" },
       { label: "Lotes", href: "/pecuaria/lotes" },
       { label: "Movimentações", href: "/pecuaria/movimentacoes" },
+      { label: "Saídas e mortes", href: "/pecuaria/saidas" },
     ],
   },
   {
     label: "Pesagens", icon: Scale, permission: "animals.view", children: [
       { label: "Nova pesagem", href: "/pesagens/nova", permission: "weighings.write" },
+      { label: "Pesagem em lote", href: "/pesagens/lote", permission: "weighings.write" },
       { label: "Histórico", href: "/pesagens/historico" },
       { label: "Indicadores", href: "/pesagens/indicadores" },
     ],

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Pencil, Scale, ArrowLeftRight, Syringe } from "lucide-react";
+import { Pencil, Scale, ArrowLeftRight, Syringe, LogOut } from "lucide-react";
 import { requireSession, can } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/app/page-header";
@@ -14,7 +14,7 @@ import { StatCard } from "@/components/app/stat-card";
 import { EmptyState } from "@/components/app/empty-state";
 import { AnimalWeightChart } from "@/components/charts/charts";
 import {
-  formatDate, formatDateTime, formatGmd, formatKg, formatNumber, ORIGIN_LABEL, SEX_LABEL, WEIGHING_SOURCE_LABEL,
+  ANIMAL_STATUS_LABEL, EXIT_TYPE_LABEL, formatDate, formatDateTime, formatGmd, formatKg, formatNumber, ORIGIN_LABEL, SEX_LABEL, WEIGHING_SOURCE_LABEL,
 } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Ficha do animal" };
@@ -32,7 +32,7 @@ export default async function AnimalPage({ params }: PageProps<"/pecuaria/animai
   const { data: a } = await supabase.from("v_animals").select("*").eq("id", id!).maybeSingle();
   if (!a) notFound();
 
-  const [perf, weighings, movements, health, feedlot, audit, lots, cats] = await Promise.all([
+  const [perf, weighings, movements, health, feedlot, audit, lots, cats, exit] = await Promise.all([
     supabase.from("v_animal_performance").select("*").eq("animal_id", id).maybeSingle(),
     supabase.from("weighings").select("id, weight_kg, weighed_at, source, notes, lot_id").eq("animal_id", id).is("deleted_at", null).order("weighed_at"),
     supabase.from("animal_movements").select("id, movement_date, reason, from_lot_id, to_lot_id, created_at").eq("animal_id", id).is("deleted_at", null).order("movement_date", { ascending: false }),
@@ -41,7 +41,9 @@ export default async function AnimalPage({ params }: PageProps<"/pecuaria/animai
     supabase.from("audit_logs").select("id, action, changed_fields, old_data, new_data, created_at, user_id").eq("table_name", "animals").eq("record_id", id).order("created_at", { ascending: false }).limit(50),
     supabase.from("lots").select("id, code").eq("farm_id", a.farm_id!),
     supabase.from("animal_categories").select("id, name"),
+    supabase.from("animal_exits").select("exit_type, exit_date, cause, destination, weight_kg, notes").eq("animal_id", id).is("deleted_at", null).maybeSingle(),
   ]);
+  const active = a.status === "ativo";
   const lotCode = new Map((lots.data ?? []).map((l) => [l.id, l.code]));
   const catName = new Map((cats.data ?? []).map((c) => [c.id, c.name]));
   const userIds = [...new Set((audit.data ?? []).map((x) => x.user_id).filter(Boolean))] as string[];
@@ -63,14 +65,25 @@ export default async function AnimalPage({ params }: PageProps<"/pecuaria/animai
       <PageHeader
         title={`Animal ${a.ear_tag}`}
         description={<span className="flex flex-wrap items-center gap-2">{a.name && <span>{a.name} ·</span>} {a.category_name} · {SEX_LABEL[a.sex ?? ""]} · {a.farm_name}
-          {a.active_feedlot_lot_code && <Badge variant="info">Confinado em {a.active_feedlot_lot_code}</Badge>}</span>}
+          {a.active_feedlot_lot_code && <Badge variant="info">Confinado em {a.active_feedlot_lot_code}</Badge>}
+          {!active && <Badge variant={a.status === "morto" ? "destructive" : "secondary"}>{ANIMAL_STATUS_LABEL[a.status ?? ""] ?? a.status}</Badge>}</span>}
         breadcrumbs={[{ label: "Animais", href: "/pecuaria/animais" }, { label: a.ear_tag ?? "" }]}
         actions={<>
-          {can(session, "weighings.write", a.farm_id) && <Link href={`/pesagens/nova?animal=${a.id}`} className={buttonVariants({ variant: "outline" })}><Scale /> Pesar</Link>}
-          {can(session, "movements.write", a.farm_id) && <Link href={`/pecuaria/movimentacoes/nova?animal=${a.id}`} className={buttonVariants({ variant: "outline" })}><ArrowLeftRight /> Movimentar</Link>}
+          {active && can(session, "exits.write", a.farm_id) && <Link href={`/pecuaria/saidas/nova?animal=${a.id}`} className={buttonVariants({ variant: "outline" })}><LogOut /> Registrar saída</Link>}
+          {active && can(session, "weighings.write", a.farm_id) && <Link href={`/pesagens/nova?animal=${a.id}`} className={buttonVariants({ variant: "outline" })}><Scale /> Pesar</Link>}
+          {active && can(session, "movements.write", a.farm_id) && <Link href={`/pecuaria/movimentacoes/nova?animal=${a.id}`} className={buttonVariants({ variant: "outline" })}><ArrowLeftRight /> Movimentar</Link>}
           {can(session, "animals.write", a.farm_id) && <Link href={`/pecuaria/animais/${a.id}/editar`} className={buttonVariants()}><Pencil /> Editar</Link>}
         </>}
       />
+      {exit.data && (
+        <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-1 rounded-lg border bg-muted/40 px-4 py-3 text-sm">
+          <span className="flex items-center gap-2 font-semibold"><LogOut className="size-4" /> Saída: {EXIT_TYPE_LABEL[exit.data.exit_type] ?? exit.data.exit_type} em {formatDate(exit.data.exit_date)}</span>
+          {exit.data.cause && <span>Causa: {exit.data.cause}</span>}
+          {exit.data.destination && <span>Destino: {exit.data.destination}</span>}
+          {exit.data.weight_kg && <span>Peso: {formatKg(exit.data.weight_kg)}</span>}
+          <Link href="/pecuaria/saidas" className="ml-auto text-primary underline">ver saídas</Link>
+        </div>
+      )}
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Último peso" value={formatKg(p?.last_weight_kg)} hint={p?.last_weighed_at ? `em ${formatDate(p.last_weighed_at)}` : "Sem pesagens"} icon={Scale} />
         <StatCard label="Ganho total" value={formatKg(p?.total_gain_kg)} hint={p?.days_between ? `em ${formatNumber(p.days_between)} dias` : "Necessárias 2 pesagens"} tone="green" />

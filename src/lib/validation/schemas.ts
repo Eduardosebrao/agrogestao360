@@ -115,6 +115,35 @@ export const weighingSchema = z.object({
   client_request_id: optUuid(),
 });
 
+/** Pesagem em lote (EXT-02): vários animais, mesma data. */
+export const bulkWeighingSchema = z.object({
+  weighed_on: isoDate("Data").refine(notFuture, "A data não pode ser futura."),
+  notes: optText(300),
+  client_request_id: optUuid(),
+  entries: z.array(z.object({ animal_id: z.string().uuid(), weight: decimal("Peso", { gt: 0, max: 2000 }) }))
+    .min(1, "Informe o peso de ao menos um animal."),
+});
+
+// ----------------------------------------------------------------------------
+// EXT-01 Saídas e mortes
+// ----------------------------------------------------------------------------
+export const EXIT_TYPES = ["venda", "morte", "perda", "transferencia", "outro"] as const;
+
+export const exitSchema = z
+  .object({
+    exit_type: z.enum(EXIT_TYPES, { error: "Tipo de saída é obrigatório." }),
+    exit_date: isoDate("Data da saída").refine(notFuture, "A data não pode ser futura."),
+    cause: optText(200),
+    destination: optText(200),
+    notes: optText(500),
+    client_request_id: optUuid(),
+    animal_ids: z.array(z.string().uuid()).min(1, "Selecione ao menos um animal."),
+    weights: z.array(optDecimal("Peso de saída", { gt: 0, max: 2000 })).default([]),
+  })
+  .refine((v) => !["morte", "perda"].includes(v.exit_type) || (v.cause?.length ?? 0) >= 2, {
+    path: ["cause"], message: "Informe a causa.",
+  });
+
 // ----------------------------------------------------------------------------
 // US-014/015 Sanidade
 // ----------------------------------------------------------------------------

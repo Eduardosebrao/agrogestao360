@@ -16,13 +16,13 @@ function PickerError() {
 }
 
 export function MovementForm({
-  farms, lots, animals, initialFarm, initialLot, initialAnimal,
+  farms, lots, animals, initialFarm, initialLot, initialAnimals = [],
 }: {
   farms: { id: string; name: string }[]; lots: Lot[]; animals: PickerAnimal[];
-  initialFarm?: string; initialLot?: string; initialAnimal?: string;
+  initialFarm?: string; initialLot?: string; initialAnimals?: string[];
 }) {
   const [farmId, setFarmId] = React.useState(initialFarm ?? (farms.length === 1 ? farms[0].id : ""));
-  const [selected, setSelected] = React.useState<string[]>(initialAnimal ? [initialAnimal] : []);
+  const [selected, setSelected] = React.useState<string[]>(initialAnimals);
   const farmLots = lots.filter((l) => l.farm_id === farmId);
   const farmAnimals = animals.filter((a) => a.farm_id === farmId);
   return (

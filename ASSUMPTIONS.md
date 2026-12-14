@@ -6,7 +6,7 @@ Decisões tomadas sem consulta para não travar o MVP. Todas podem ser revistas.
 1. **Entrega web primeiro**; Android/iOS (React Native/Expo) e operação offline (US-023/024) ficam para a segunda entrega. O banco já está preparado (UUID, `row_version`, `sync_updated_at`, `client_request_id`).
 2. Nenhum módulo fora do backlog (financeiro, agricultura, reprodução, estoque) foi criado.
 3. **Área plantada** (US-004) é um campo informado no cadastro da fazenda (`planted_area_ha`), pois não há módulo agrícola.
-4. **Mortalidade** (US-021): não existe processo de registro de óbito no backlog. O card mostra "indisponível" em vez de um número inventado. O status `morto` existe no cadastro e pode ser a base quando o processo for definido.
+4. **Mortalidade** (US-021): calculada a partir das saídas do tipo morte (EXT-01, 14/12/2026). Até então o card mostrava "indisponível".
 
 ## Multi-tenant e acesso
 5. Hierarquia empresa → fazendas → usuários. Um usuário pertence a **uma** empresa.
@@ -52,3 +52,13 @@ Decisões tomadas sem consulta para não travar o MVP. Todas podem ser revistas.
 25. Fuso horário de exibição: America/Sao_Paulo. Datas sem hora tratadas como data civil.
 26. Dados de demonstração ficam em empresas `is_demo = true`; o reset do seed remove apenas essas empresas. Recomenda-se projeto Supabase separado para produção.
 27. Componentes no padrão shadcn/ui foram escritos no repositório (mesma API e estilo), sem dependência do CLI.
+
+## Extensões de 14/12/2026 (EXT-01..03)
+28. Tipos de saída: venda, morte, perda (desaparecimento/roubo), transferência externa e outro. Status do animal: vendido, morto, transferido e inativo (perda/outro).
+29. Saída não registra valor de venda nem comprador estruturado (não há módulo financeiro); o campo "comprador/destino" é texto livre.
+30. Estorno de saída reativa o animal, mas **não reabre** a permanência no confinamento encerrada pela saída (evita ultrapassar a capacidade do curral sem validação).
+31. Mortalidade = mortes no período ÷ (animais ativos hoje + saídas de qualquer tipo no período) × 100. É uma aproximação do rebanho médio exposto, documentada em docs/INDICADORES.md.
+32. Importação por planilha: CSV (o Excel salva nesse formato); lote informado deve existir e estar ativo na fazenda; categoria aceita código ou nome; origem padrão "outro"; entrada padrão = data da importação; tudo ou nada.
+33. Exportação limitada a 50.000 animais por arquivo, lida em páginas de 1.000 (limite do PostgREST).
+34. Agenda sanitária: uma previsão fica pendente até que o mesmo produto seja aplicado de novo no animal; mostra 30 dias à frente e atrasadas dos últimos 30 dias; animais inativos não aparecem.
+35. Ações em lote valem para animais da mesma fazenda e da página atual da listagem (até 20 por vez); para grupos maiores os formulários permitem filtrar por lote e "selecionar todos".

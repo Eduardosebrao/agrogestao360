@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Plus, Syringe, AlertTriangle } from "lucide-react";
 import { requireSession, can, farmsWith } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { getHealthProducts, getLots, likeTerm, sp } from "@/lib/data/lookups";
+import { getHealthProducts, getLots, idsParam, likeTerm, sp } from "@/lib/data/lookups";
 import { PageHeader } from "@/components/app/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -106,7 +106,8 @@ export async function HealthListPage({ kind, searchParams }: { kind: Kind; searc
   );
 }
 
-export async function HealthNewPage({ kind }: { kind: Kind }) {
+export async function HealthNewPage({ kind, searchParams }: { kind: Kind; searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = (await searchParams) ?? {};
   const cfg = CFG[kind];
   const session = await requireSession();
   const farms = farmsWith(session, "health.write");
@@ -117,6 +118,16 @@ export async function HealthNewPage({ kind }: { kind: Kind }) {
     getLots(supabase, ids, false),
     ids.length ? supabase.from("v_animals").select("id, ear_tag, rfid, farm_id, lot_id, lot_code, category_name, sex, last_weight_kg").in("farm_id", ids).eq("status", "ativo").order("ear_tag").limit(5000) : Promise.resolve({ data: [] }),
   ]);
+  const wanted = new Set(idsParam(params, "animais"));
+  // vindo da agenda sanitária: pré-seleciona os animais pendentes daquela previsão (produto + lote + data)
+  const produto = sp(params, "produto"), previsto = sp(params, "previsto"), loteAgenda = sp(params, "lote");
+  if (produto && previsto) {
+    const { data: agenda } = await supabase.rpc("health_agenda", { p_farm_id: (session.activeFarmId ?? undefined) as string, p_days: 365, p_overdue_days: 365 });
+    (agenda ?? []).filter((r) => r.product_id === produto && r.due_date === previsto && (r.lot_id ?? "") === (loteAgenda ?? ""))
+      .forEach((r) => (r.animal_ids ?? []).forEach((id) => wanted.add(id)));
+  }
+  const pre = (animals ?? []).filter((a) => wanted.has(a.id!));
+  const initialFarm = pre[0]?.farm_id ?? session.activeFarmId ?? undefined;
   return (
     <>
       <PageHeader title={`Registrar ${kind === "vacina" ? "vacinação" : "vermifugação"}`} breadcrumbs={[{ label: cfg.title, href: cfg.path }, { label: "Novo registro" }]} />
@@ -124,7 +135,8 @@ export async function HealthNewPage({ kind }: { kind: Kind }) {
         {!farms.length ? <EmptyState title="Sem permissão" description="Seu perfil não permite registrar eventos sanitários." /> :
           !products.length ? <EmptyState title="Nenhum produto cadastrado" description="Cadastre vacinas e vermífugos antes de registrar aplicações." action={<Link href="/sanidade/produtos" className={buttonVariants()}>Cadastrar produtos</Link>} /> : (
             <HealthForm kind={kind} farms={farms} products={products} lots={lots} animals={(animals ?? []) as never}
-              defaultResponsible={session.fullName.replace(/\s*\(.*\)$/, "")} initialFarm={session.activeFarmId ?? undefined} />
+              defaultResponsible={session.fullName.replace(/\s*\(.*\)$/, "")} initialFarm={initialFarm ?? undefined}
+              initialAnimals={pre.filter((a) => a.farm_id === initialFarm).map((a) => a.id!)} initialProduct={produto} />
           )}
       </CardContent></Card>
     </>

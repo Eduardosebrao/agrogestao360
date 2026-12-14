@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0] — 2026-12-14 — Extensões aprovadas (EXT-01..03)
+Itens aprovados pelo Eduardo em 14/12/2026 após comparação com um sistema de referência (só funcionalidades; o visual continua próprio).
+### Adicionado
+- **Saídas e mortes (EXT-01):** registro de venda, morte, perda, transferência externa e outros, para um ou vários animais em uma transação (`register_exits`); causa obrigatória para morte/perda; peso de saída opcional; o animal sai do rebanho ativo e do confinamento (libera a vaga do curral); estorno (`cancel_exit`); tela *Pecuária › Saídas e mortes* com filtros e totais; permissão nova `exits.write`.
+- **Mortalidade no dashboard (US-021):** passa a ser calculada (mortes no período ÷ rebanho exposto). Fórmula em docs/INDICADORES.md.
+- **Ações em lote (EXT-02):** seleção de animais na listagem com barra de ações (trocar de lote, pesar, vacinar, vermifugar, registrar saída); os formulários abrem com os animais pré-selecionados. **Pesagem em lote** (*Pesagens › Pesagem em lote*, `register_weighings`, tudo ou nada e idempotente).
+- **Importação e exportação por planilha (EXT-02):** importação de animais por CSV com modelo para download, prévia e validação por linha no navegador e no banco (`import_animals`, tudo ou nada, até 2.000 linhas, peso vira a primeira pesagem); exportação da listagem (mesmos filtros) em CSV para Excel.
+- **Agenda sanitária (EXT-03):** card no dashboard com as próximas aplicações (30 dias) e as atrasadas ainda não feitas, agrupadas por data, produto e lote, com atalho para registrar a aplicação já com os animais pendentes selecionados (`health_agenda`).
+- Filtro de situação na listagem de animais (ativos, vendidos, mortos...) e aviso de saída na ficha do animal.
+
 ## [0.1.0] — 2026-12-09 — MVP Web
 ### Adicionado
 - Fundação multiempresa/multifazenda com Supabase (Postgres, Auth, RLS forçado), auditoria, controle de versão (`row_version`) e campos de sincronização.

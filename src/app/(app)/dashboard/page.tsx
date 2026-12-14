@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Building2, Beef, Sprout, Layers, Weight, TrendingUp, HeartPulse, Warehouse, Boxes, Gauge, CalendarDays, Wheat, Syringe, Info,
+  Building2, Beef, Sprout, Layers, Weight, TrendingUp, HeartPulse, Warehouse, Boxes, Gauge, CalendarDays, Wheat, Syringe, Info, CalendarClock,
 } from "lucide-react";
-import { requireSession } from "@/lib/auth/session";
+import { requireSession, can } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { getCategories, getLots, sp } from "@/lib/data/lookups";
 import { PageHeader } from "@/components/app/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { Table, THead, TBody, TR, TH, TD } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -22,7 +24,8 @@ interface Summary {
   period: { start: string; end: string };
   total_farms: number; total_area_ha: number; planted_area_ha: number; total_animals: number; total_lots: number;
   avg_weight_kg: number | null; weighed_animals: number; gmd_kg: number | null; gmd_sample: number;
-  mortality: { available: boolean; reason: string };
+  mortality: { available: boolean; reason?: string; deaths?: number; base?: number; rate_pct?: number | null };
+  exits_by_type?: Record<string, number>;
   confined_animals: number; active_feedlot_lots: number; pen_capacity: number; pen_occupied: number; pen_occupancy_pct: number | null;
   avg_days_on_feed: number | null; avg_consumption_kg_head_day: number | null;
   weight_evolution: { month: string; avg_weight_kg: number; weighings: number }[];
@@ -40,14 +43,19 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const ate = sp(params, "ate") ?? todayISO();
   const lot = sp(params, "lote"), cat = sp(params, "categoria");
   const scope = farm ? [farm] : session.farms.map((f) => f.id);
-  const [{ data: summary, error }, lots, categories, { data: feedlots }, { data: lotPerf }, { data: dist }] = await Promise.all([
+  const [{ data: summary, error }, lots, categories, { data: feedlots }, { data: lotPerf }, { data: dist }, { data: agenda }] = await Promise.all([
     supabase.rpc("dashboard_summary", { p_farm_id: farm as string, p_start: de, p_end: ate, p_lot_id: lot as string, p_category_id: cat as string }),
     getLots(supabase, scope, false),
     getCategories(supabase),
     supabase.from("v_feedlot_lot_indicators").select("id, code, farm_name, pen_code, active_heads, avg_current_weight_kg, gmd_kg, avg_days_on_feed, avg_consumption_kg_head_day").in("farm_id", scope).eq("status", "ativo").order("code"),
     supabase.rpc("weighing_lot_indicators", { p_farm_id: farm as string, p_start: de, p_end: ate, p_lot_id: lot as string, p_category_id: cat as string }),
     supabase.rpc("weight_distribution", { p_farm_id: farm as string, p_lot_id: lot as string, p_category_id: cat as string }),
+    supabase.rpc("health_agenda", { p_farm_id: farm as string, p_days: 30, p_overdue_days: 30 }),
   ]);
+  const canHealth = can(session, "health.write");
+  // próximas aplicações primeiro (data mais próxima), depois as atrasadas (mais recentes primeiro)
+  const agendaRows = [...(agenda ?? []).filter((r) => !r.overdue), ...(agenda ?? []).filter((r) => r.overdue).reverse()];
+  const overdueAnimals = new Set((agenda ?? []).filter((r) => r.overdue).flatMap((r) => r.animal_ids ?? [])).size;
   if (error) console.error(error);
   const s = (summary ?? {}) as unknown as Summary;
   const farmName = farm ? session.farms.find((f) => f.id === farm)?.name : "Todas as fazendas";
@@ -82,7 +90,8 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         <StatCard label="Lotes de manejo" value={formatNumber(s.total_lots)} icon={Layers} tone="blue" hint="lotes ativos" />
         <StatCard label="Peso médio do rebanho" value={formatKg(s.avg_weight_kg)} icon={Weight} hint={`último peso de ${formatNumber(s.weighed_animals)} animais`} />
         <StatCard label="Ganho médio diário" value={formatGmd(s.gmd_kg)} icon={TrendingUp} tone="green" hint={`${formatNumber(s.gmd_sample)} animais com 2+ pesagens no período`} />
-        <StatCard label="Mortalidade" value="" icon={HeartPulse} unavailable={s.mortality?.available === false ? "Sem processo de registro de óbitos no backlog do MVP." : undefined} />
+        <StatCard label="Mortalidade no período" value={formatPct(s.mortality?.rate_pct ?? 0, 2)} icon={HeartPulse} tone="amber"
+          hint={<Link href="/pecuaria/saidas?tipo=morte" className="underline">{formatNumber(s.mortality?.deaths ?? 0)} morte(s) de {formatNumber(s.mortality?.base ?? 0)} animais</Link>} />
         <StatCard label="Próximas doses (30 dias)" value={formatNumber(s.upcoming_doses)} icon={Syringe} tone="amber" hint={<Link href="/sanidade/vacinacao?proximas=sim" className="underline">ver vacinações</Link>} />
         <StatCard label="Animais confinados" value={formatNumber(s.confined_animals)} icon={Warehouse} tone="blue" />
         <StatCard label="Lotes de confinamento ativos" value={formatNumber(s.active_feedlot_lots)} icon={Boxes} tone="blue" />
@@ -97,6 +106,40 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           <TabsTrigger value="confinamento">Confinamento</TabsTrigger>
         </TabsList>
         <TabsContent value="geral" className="grid gap-6 lg:grid-cols-2">
+          <Card className="lg:col-span-2">
+            <CardHeader className="flex flex-row items-start justify-between gap-4">
+              <div>
+                <CardTitle className="flex items-center gap-2"><CalendarClock className="size-5" /> Agenda sanitária</CardTitle>
+                <CardDescription>Próximas aplicações de vacinas e vermífugos (30 dias) e as atrasadas nos últimos 30 dias que ainda não foram feitas</CardDescription>
+              </div>
+              {overdueAnimals > 0 && <Badge variant="destructive">{formatNumber(overdueAnimals)} animal(is) com aplicação atrasada</Badge>}
+            </CardHeader>
+            {!agendaRows.length ? (
+              <CardContent><p className="text-sm text-muted-foreground">Nenhuma aplicação prevista para os próximos 30 dias. As previsões vêm do campo “próxima aplicação” dos registros de vacinação e vermifugação.</p></CardContent>
+            ) : (
+              <Table>
+                <THead><TR><TH>Previsto para</TH><TH>Tipo</TH><TH>Produto</TH><TH>Lote</TH>{!farm && <TH>Fazenda</TH>}<TH className="text-right">Animais</TH><TH /></TR></THead>
+                <TBody>
+                  {agendaRows.slice(0, 12).map((r) => {
+                    const base = r.kind === "vacina" ? "/sanidade/vacinacao/nova" : "/sanidade/vermifugacao/nova";
+                    const qs = new URLSearchParams({ produto: r.product_id, previsto: r.due_date, ...(r.lot_id ? { lote: r.lot_id } : {}) });
+                    return (
+                      <TR key={`${r.due_date}-${r.kind}-${r.product_id}-${r.farm_id}-${r.lot_id}`}>
+                        <TD>{r.overdue ? <Badge variant="destructive">{formatDate(r.due_date)} · atrasada</Badge> : r.due_date === todayISO() ? <Badge variant="warning">Hoje</Badge> : formatDate(r.due_date)}</TD>
+                        <TD>{r.kind === "vacina" ? "Vacina" : "Vermífugo"}</TD>
+                        <TD className="font-medium">{r.product_name}</TD>
+                        <TD>{r.lot_code ?? <span className="text-muted-foreground">Sem lote</span>}</TD>
+                        {!farm && <TD className="text-muted-foreground">{r.farm_name}</TD>}
+                        <TD className="text-right font-semibold">{formatNumber(r.animals)}</TD>
+                        <TD className="text-right">{canHealth && <Link href={`${base}?${qs}`} className={buttonVariants({ variant: "ghost", size: "sm" })}>Registrar aplicação</Link>}</TD>
+                      </TR>
+                    );
+                  })}
+                </TBody>
+              </Table>
+            )}
+            {(agenda?.length ?? 0) > 12 && <p className="border-t px-4 py-2 text-xs text-muted-foreground">Exibindo 12 de {agenda!.length} previsões. <Link href="/sanidade/vacinacao?proximas=sim" className="underline">Ver todas as vacinações previstas</Link></p>}
+          </Card>
           <Card className="lg:col-span-2">
             <CardHeader><CardTitle>Evolução do peso dos animais</CardTitle><CardDescription>Peso médio mensal das pesagens registradas no período</CardDescription></CardHeader>
             <CardContent><WeightEvolutionChart data={s.weight_evolution ?? []} height={300} /></CardContent>

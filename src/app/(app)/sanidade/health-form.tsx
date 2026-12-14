@@ -18,15 +18,15 @@ function TargetError() {
 }
 
 export function HealthForm({
-  kind, farms, products, lots, animals, defaultResponsible, initialFarm,
+  kind, farms, products, lots, animals, defaultResponsible, initialFarm, initialAnimals = [], initialProduct,
 }: {
   kind: "vacina" | "vermifugo"; farms: { id: string; name: string }[]; products: Product[]; lots: Lot[];
-  animals: PickerAnimal[]; defaultResponsible: string; initialFarm?: string;
+  animals: PickerAnimal[]; defaultResponsible: string; initialFarm?: string; initialAnimals?: string[]; initialProduct?: string;
 }) {
   const [farmId, setFarmId] = React.useState(initialFarm ?? (farms.length === 1 ? farms[0].id : ""));
   const [mode, setMode] = React.useState<"animal" | "lote">("animal");
-  const [selected, setSelected] = React.useState<string[]>([]);
-  const [productId, setProductId] = React.useState("");
+  const [selected, setSelected] = React.useState<string[]>(initialAnimals);
+  const [productId, setProductId] = React.useState(initialProduct && products.some((p) => p.id === initialProduct) ? initialProduct : "");
   const [applied, setApplied] = React.useState(todayISO());
   const product = products.find((p) => p.id === productId);
   const nextDefault = product?.default_interval_days ? addDaysISO(applied, product.default_interval_days) : "";
