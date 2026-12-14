@@ -13,7 +13,12 @@ export interface NavItem {
 
 export const NAV: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, permission: "dashboard.view" },
-  { label: "Fazendas", href: "/fazendas", icon: Building2 },
+  {
+    label: "Fazendas", icon: Building2, children: [
+      { label: "Fazendas", href: "/fazendas" },
+      { label: "Sócios e proprietários", href: "/socios" },
+    ],
+  },
   {
     label: "Pecuária", icon: Beef, permission: "animals.view", children: [
       { label: "Animais", href: "/pecuaria/animais" },

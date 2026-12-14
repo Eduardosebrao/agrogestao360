@@ -1,6 +1,6 @@
 # Progresso — AgroGestão 360
 
-Última atualização: 14/12/2026
+Última atualização: 16/12/2026
 
 ## Etapas
 | Etapa | Conteúdo | Status |
@@ -15,13 +15,14 @@
 | 8 | Usuários/perfis/configurações, testes, documentação | ✅ |
 | 9 | Extensões EXT-01..03: saídas e mortes (+ mortalidade), ações em lote, importação/exportação CSV, agenda sanitária | ✅ |
 | 10 | EXT-04: exclusão de registros lançados por engano e limpeza dos dados de uma fazenda | ✅ |
+| 11 | EXT-05: sócios/proprietários de fazendas e animais com participação (%) | ✅ |
 | — | Deploy de homologação (Supabase + Vercel) | ⏳ aguarda contas (README §3) |
 | — | Segunda entrega: app mobile, offline e sincronização (US-023/024), integração física de balanças | ⏳ |
 
 ## Verificações da última entrega
 - `npm run lint` e `npm run typecheck`: sem erros.
 - `npm run build`: ok.
-- `npm run test:unit` 27/27 · `npm run test:db` 23/23 · `npm run test:e2e` 7/7 (14/12/2026).
+- `npm run test:unit` 35/35 · `npm run test:db` 41/41 · `npm run test:e2e` 11/11 (16/12/2026).
 
 ## Próximos passos sugeridos
 1. Criar projetos Supabase (homologação e produção separados) e Vercel; configurar SMTP.

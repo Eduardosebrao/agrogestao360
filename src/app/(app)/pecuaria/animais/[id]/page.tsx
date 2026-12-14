@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Pencil, Scale, ArrowLeftRight, Syringe, LogOut } from "lucide-react";
+import { Pencil, Scale, ArrowLeftRight, Syringe, LogOut, Users } from "lucide-react";
 import { requireSession, can } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/app/page-header";
@@ -33,7 +33,7 @@ export default async function AnimalPage({ params }: PageProps<"/pecuaria/animai
   const { data: a } = await supabase.from("v_animals").select("*").eq("id", id!).maybeSingle();
   if (!a) notFound();
 
-  const [perf, weighings, movements, health, feedlot, audit, lots, cats, exit] = await Promise.all([
+  const [perf, weighings, movements, health, feedlot, audit, lots, cats, exit, owners] = await Promise.all([
     supabase.from("v_animal_performance").select("*").eq("animal_id", id).maybeSingle(),
     supabase.from("weighings").select("id, weight_kg, weighed_at, source, notes, lot_id").eq("animal_id", id).is("deleted_at", null).order("weighed_at"),
     supabase.from("animal_movements").select("id, movement_date, reason, from_lot_id, to_lot_id, created_at").eq("animal_id", id).is("deleted_at", null).order("movement_date", { ascending: false }),
@@ -43,7 +43,10 @@ export default async function AnimalPage({ params }: PageProps<"/pecuaria/animai
     supabase.from("lots").select("id, code").eq("farm_id", a.farm_id!),
     supabase.from("animal_categories").select("id, name"),
     supabase.from("animal_exits").select("exit_type, exit_date, cause, destination, weight_kg, notes").eq("animal_id", id).is("deleted_at", null).maybeSingle(),
+    supabase.from("v_animal_owners").select("owner_id, owner_name, share_pct, source").eq("animal_id", id).order("share_pct", { ascending: false }),
   ]);
+  const ownerShares = owners.data ?? [];
+  const ownSource = ownerShares.some((o) => o.source === "animal");
   const active = a.status === "ativo";
   const lotCode = new Map((lots.data ?? []).map((l) => [l.id, l.code]));
   const catName = new Map((cats.data ?? []).map((c) => [c.id, c.name]));
@@ -121,6 +124,34 @@ export default async function AnimalPage({ params }: PageProps<"/pecuaria/animai
             ))}
             {a.notes && <div className="sm:col-span-2 lg:col-span-3"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Observações</p><p className="mt-0.5 text-sm">{a.notes}</p></div>}
           </CardContent></Card>
+          <Card className="mt-4">
+            <CardHeader className="flex flex-row items-start justify-between gap-4">
+              <div>
+                <CardTitle className="flex items-center gap-2"><Users className="size-4" /> Proprietários</CardTitle>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {!ownerShares.length ? "Nenhum sócio informado para a fazenda nem para o animal."
+                    : ownSource ? "Sócios próprios deste animal." : `Segue os sócios da fazenda ${a.farm_name}.`}
+                </p>
+              </div>
+              {can(session, "owners.manage", a.farm_id) && (
+                <Link href={`/pecuaria/animais/socios?animais=${a.id}&voltar=${encodeURIComponent(`/pecuaria/animais/${a.id}`)}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  <Users /> Alterar sócios
+                </Link>
+              )}
+            </CardHeader>
+            {ownerShares.length > 0 && (
+              <CardContent>
+                <ul className="divide-y text-sm">
+                  {ownerShares.map((o) => (
+                    <li key={o.owner_id} className="flex justify-between py-2">
+                      <Link href={`/pecuaria/animais?socio=${o.owner_id}`} className="hover:underline">{o.owner_name}</Link>
+                      <span className="font-medium">{formatNumber(o.share_pct, 0, 2)}%</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            )}
+          </Card>
         </TabsContent>
 
         <TabsContent value="pesagens" className="space-y-4">

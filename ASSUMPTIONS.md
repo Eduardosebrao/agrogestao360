@@ -70,3 +70,13 @@ Decisões tomadas sem consulta para não travar o MVP. Todas podem ser revistas.
 39. Dependentes: animal leva pesagens, sanidade, movimentações, entradas em confinamento e saídas; lote de confinamento leva entradas e tratos. Lote com animais ativos, curral com lotes de confinamento, dieta/produto já usados e fazenda com animais/lotes/currais não podem ser excluídos (mensagem orienta: mover, inativar ou limpar).
 40. Excluir uma movimentação apaga só o registro do histórico; o animal continua no lote atual.
 41. "Limpar dados da fazenda" é só do proprietário e mantém a fazenda, usuários, equipamentos, produtos e dietas. Usuários não são excluídos: use *inativar* (preserva quem lançou cada registro).
+
+## Sócios / proprietários (EXT-05, 16/12/2026)
+42. Sócio é um cadastro de pessoa ou empresa dona de fazendas/animais (tabela `owners`), separado dos usuários do sistema: o sócio não precisa ter login. O perfil "Proprietário" de acesso continua sendo só sobre permissões.
+43. Participação em % com até 2 casas decimais; a soma por fazenda e por animal é sempre 100% (ou nenhuma participação). O banco verifica no fim de cada transação.
+44. Animal sem sócios próprios pertence aos sócios da fazenda onde está, na mesma proporção. Ao mudar os sócios da fazenda, esses animais acompanham automaticamente; animais com sócios próprios não mudam.
+45. Só proprietário e administrador da fazenda alteram sócios e participações (`owners.manage`), inclusive em fazenda inativa. Todos os perfis com acesso à fazenda consultam.
+46. "Cabeças equivalentes" de um sócio = soma das participações nos animais ativos ÷ 100 (2 vacas a 50% = 1 cabeça). Base para futuras divisões de resultado (fase 2, financeiro).
+47. O antigo campo texto "Responsável / proprietário" da fazenda foi convertido em sócio com 100% da fazenda pela migration e saiu do formulário (a coluna fica como histórico).
+48. Sócio com participação vigente não pode ser excluído (pode ser inativado). Animal ou fazenda excluídos levam junto as participações.
+

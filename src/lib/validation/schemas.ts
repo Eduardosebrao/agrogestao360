@@ -52,7 +52,6 @@ export const farmSchema = z
     planted_area_ha: optDecimal("Área plantada", { min: 0 }),
     city: optText(100),
     state: z.preprocess(emptyToUndef, z.string().trim().length(2, "UF deve ter 2 letras.").toUpperCase().optional()),
-    owner_name: optText(150),
     notes: optText(1000),
     active: checkbox,
   })
@@ -284,3 +283,15 @@ export const settingsSchema = z.object({
   alerta_dias_proxima_dose: z.coerce.number().int().min(1).max(180),
   gmd_meta_confinamento_kg: decimal("Meta de GMD", { gt: 0, max: 5 }),
 }).refine((v) => v.peso_minimo_kg < v.peso_maximo_kg, { path: ["peso_maximo_kg"], message: "O peso máximo deve ser maior que o mínimo." });
+
+// ----------------------------------------------------------------------------
+// EXT-05 Sócios / proprietários
+// ----------------------------------------------------------------------------
+export const ownerSchema = z.object({
+  name: reqText("Nome", 2, 150),
+  document: z.preprocess(emptyToUndef, z.string().trim().min(3, "CPF/CNPJ inválido.").max(20, "CPF/CNPJ: máximo de 20 caracteres.").optional()),
+  phone: optText(30),
+  email: z.preprocess(emptyToUndef, z.string().trim().email("E-mail inválido.").max(150).optional()),
+  notes: optText(1000),
+  active: checkbox,
+});

@@ -31,9 +31,6 @@ export function FarmForm({ farm, readOnly }: { farm?: Farm; readOnly?: boolean }
           <Field label="Área plantada (ha)" name="planted_area_ha" hint="Usada no dashboard consolidado">
             <Input inputMode="decimal" defaultValue={num(farm?.planted_area_ha)} placeholder="0,00" />
           </Field>
-          <Field label="Responsável / proprietário" name="owner_name">
-            <Input defaultValue={farm?.owner_name ?? ""} />
-          </Field>
           <Field label="Município" name="city" className="sm:col-span-2">
             <Input defaultValue={farm?.city ?? ""} />
           </Field>
