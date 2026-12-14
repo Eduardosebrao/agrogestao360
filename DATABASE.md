@@ -11,6 +11,8 @@ Postgres (Supabase). Schema em `supabase/migrations/`:
 | `…0500_funcoes_indicadores.sql` | RPCs de negócio, views de consulta e `dashboard_summary` |
 | `…0600_indicadores_lote.sql` | indicadores de pesagem por lote e distribuição de peso |
 | `…0700_indices_sincronizacao.sql` | índices `(tenant_id, sync_updated_at)` para sincronização incremental |
+| `20261214000100_saidas_mortes.sql` | EXT-01..03: saídas, pesagem em lote, importação, agenda sanitária |
+| `20261215000100_exclusao_registros.sql` | EXT-04: permissão `records.delete`, `delete_record`, `delete_records`, `clear_farm_data` |
 
 ## Colunas de controle (todas as tabelas de negócio)
 `id uuid` (gen_random_uuid) · `tenant_id` · `farm_id` (quando aplicável) · `created_at`, `created_by` · `updated_at`, `updated_by` · `row_version` · `sync_updated_at` · `deleted_at` (exclusão lógica).
@@ -61,6 +63,9 @@ Integridade entre fazendas: FKs compostas `(registro_id, farm_id)` impedem, por 
 | `register_weighings(ids[], pesos[], data, client_request_id, obs)` | EXT-02, pesagem em lote (tudo ou nada), reaproveita `register_weighing` |
 | `import_animals(fazenda, linhas jsonb)` | EXT-02, importação de planilha (tudo ou nada; erro indica a linha) |
 | `health_agenda(fazenda, dias, dias_atraso)` | EXT-03, agenda sanitária (security invoker) |
+| `delete_record(tipo, id)` | EXT-04, exclusão lógica de um registro (animal, lot, weighing, vaccination, deworming, movement, pen, feedlot_lot, feeding, diet, health_product, farm) com dependentes; devolve contagens |
+| `delete_records(tipo, ids[])` | EXT-04, exclusão de vários registros do mesmo tipo (tudo ou nada) |
+| `clear_farm_data(fazenda, código)` | EXT-04, limpa os dados de uma fazenda; só proprietário; exige o código da fazenda |
 
 Views (`security_invoker`, respeitam RLS): `v_animals`, `v_animal_performance`, `v_lot_summary`, `v_pen_occupancy`, `v_feedlot_lot_indicators`, `v_health_history`, `v_animal_exits`.
 

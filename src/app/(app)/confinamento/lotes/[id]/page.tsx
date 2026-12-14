@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatCard } from "@/components/app/stat-card";
 import { EmptyState } from "@/components/app/empty-state";
 import { OccupancyBar } from "../../occupancy-bar";
+import { DeleteRecordButton } from "@/components/app/delete-record-button";
 import { AddAnimalsForm, CloseLotButton, RemoveAnimalButton } from "./lot-actions";
 import { formatDate, formatGmd, formatKg, formatNumber, todayISO } from "@/lib/format";
 
@@ -54,6 +55,10 @@ export default async function FeedlotLotPage({ params }: PageProps<"/confinament
         actions={<>
           {active && can(session, "feeding.write", lot.farm_id) && <Link href={`/confinamento/trato?lote=${lot.id}`} className={buttonVariants()}><Utensils /> Registrar trato</Link>}
           {active && can(session, "feedlot.manage", lot.farm_id) && <CloseLotButton id={lot.id!} code={lot.code!} startDate={lot.start_date!} heads={lot.active_heads ?? 0} />}
+          {can(session, "records.delete", lot.farm_id) && (
+            <DeleteRecordButton entity="feedlot_lot" id={lot.id!} label={lot.code ?? ""} redirectTo="/confinamento/lotes"
+              details="Os animais incluídos neste lote e os tratos registrados também deixam de aparecer, e o curral fica livre. Os animais continuam no rebanho. Para terminar um ciclo real, use Encerrar lote." />
+          )}
         </>} />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
@@ -115,13 +120,16 @@ export default async function FeedlotLotPage({ params }: PageProps<"/confinament
           <Card>
             {!feeds?.length ? <EmptyState icon={Utensils} title="Nenhum trato registrado" /> : (
               <Table>
-                <THead><TR><TH>Data</TH><TH>Trato nº</TH><TH>Dieta</TH><TH className="text-right">Quantidade</TH><TH className="text-right">Cabeças</TH><TH className="text-right">kg/cabeça</TH><TH className="text-right">Sobra</TH></TR></THead>
+                <THead><TR><TH>Data</TH><TH>Trato nº</TH><TH>Dieta</TH><TH className="text-right">Quantidade</TH><TH className="text-right">Cabeças</TH><TH className="text-right">kg/cabeça</TH><TH className="text-right">Sobra</TH><TH /></TR></THead>
                 <TBody>
                   {feeds.map((f) => (
                     <TR key={f.id}>
                       <TD>{formatDate(f.feeding_date)}</TD><TD>{f.meal_number}º</TD><TD>{(f.diet as unknown as { name: string } | null)?.name}</TD>
                       <TD className="text-right font-medium">{formatKg(f.quantity_kg)}</TD><TD className="text-right">{formatNumber(f.head_count)}</TD>
                       <TD className="text-right">{formatNumber(Number(f.quantity_kg) / f.head_count, 1, 2)}</TD><TD className="text-right">{formatKg(f.leftover_kg)}</TD>
+                      <TD className="text-right">{can(session, "records.delete", lot.farm_id) && (
+                        <DeleteRecordButton compact entity="feeding" id={f.id} label={`de ${formatDate(f.feeding_date)} (${f.meal_number}º trato)`} />
+                      )}</TD>
                     </TR>
                   ))}
                 </TBody>

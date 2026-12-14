@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Utensils } from "lucide-react";
-import { requireSession, farmsWith } from "@/lib/auth/session";
+import { requireSession, farmsWith, can } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { getDiets, sp } from "@/lib/data/lookups";
 import { PageHeader } from "@/components/app/page-header";
@@ -12,6 +12,7 @@ import { FilterBar, FilterField } from "@/components/app/filter-bar";
 import { Pagination, pageRange } from "@/components/app/pagination";
 import { EmptyState } from "@/components/app/empty-state";
 import { FeedingForm } from "./feeding-form";
+import { DeleteRecordButton } from "@/components/app/delete-record-button";
 import { formatDate, formatKg, formatNumber } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Trato" };
@@ -25,7 +26,7 @@ export default async function FeedingPage({ searchParams }: PageProps<"/confinam
   const page = Number(sp(params, "pagina") ?? 1) || 1;
   const { from, to } = pageRange(page);
   const writeFarms = farmsWith(session, "feeding.write").map((f) => f.id);
-  let q = supabase.from("feedings").select("id, feeding_date, meal_number, quantity_kg, head_count, leftover_kg, notes, lot:feedlot_lots!feedings_lot_fk(id, code), diet:diets(name)", { count: "exact" })
+  let q = supabase.from("feedings").select("id, farm_id, feeding_date, meal_number, quantity_kg, head_count, leftover_kg, notes, lot:feedlot_lots!feedings_lot_fk(id, code), diet:diets(name)", { count: "exact" })
     .in("farm_id", session.scopeFarmIds).is("deleted_at", null);
   if (lote) q = q.eq("feedlot_lot_id", lote);
   if (de) q = q.gte("feeding_date", de);
@@ -55,7 +56,7 @@ export default async function FeedingPage({ searchParams }: PageProps<"/confinam
         {!rows?.length ? <EmptyState icon={Utensils} title="Nenhum trato encontrado" /> : (
           <>
             <Table>
-              <THead><TR><TH>Data</TH><TH>Lote</TH><TH>Trato</TH><TH>Dieta</TH><TH className="text-right">Quantidade</TH><TH className="text-right">Cabeças</TH><TH className="text-right">kg/cabeça</TH><TH className="text-right">Sobra</TH></TR></THead>
+              <THead><TR><TH>Data</TH><TH>Lote</TH><TH>Trato</TH><TH>Dieta</TH><TH className="text-right">Quantidade</TH><TH className="text-right">Cabeças</TH><TH className="text-right">kg/cabeça</TH><TH className="text-right">Sobra</TH><TH /></TR></THead>
               <TBody>
                 {rows.map((f) => {
                   const lot = f.lot as unknown as { id: string; code: string } | null;
@@ -66,6 +67,9 @@ export default async function FeedingPage({ searchParams }: PageProps<"/confinam
                       <TD>{f.meal_number}º</TD><TD>{(f.diet as unknown as { name: string } | null)?.name}</TD>
                       <TD className="text-right font-medium">{formatKg(f.quantity_kg)}</TD><TD className="text-right">{formatNumber(f.head_count)}</TD>
                       <TD className="text-right">{formatNumber(Number(f.quantity_kg) / f.head_count, 1, 2)}</TD><TD className="text-right">{formatKg(f.leftover_kg)}</TD>
+                      <TD className="text-right">{can(session, "records.delete", f.farm_id) && (
+                        <DeleteRecordButton compact entity="feeding" id={f.id} label={`de ${formatDate(f.feeding_date)} (${lot?.code ?? ""}, ${f.meal_number}º trato)`} />
+                      )}</TD>
                     </TR>
                   );
                 })}

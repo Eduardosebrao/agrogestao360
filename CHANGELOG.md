@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0] — 2026-12-15 — Exclusão de registros (EXT-04)
+Pedido do Eduardo em 14/12/2026: "não existe a possibilidade de deletar dados".
+### Adicionado
+- **Excluir registros lançados por engano:** botão *Excluir* (com confirmação) em animais (lista, ficha e ações em lote), lotes, movimentações, vacinações, vermifugações, currais, lotes de confinamento, tratos, dietas, produtos sanitários e fazendas. Pesagens continuam com a exclusão que já existia.
+- A exclusão é **lógica** (`deleted_at`): o registro some das telas e dos indicadores, mas fica no banco e na auditoria (`SOFT_DELETE`). Brinco, código e RFID ficam livres para novo cadastro.
+- Regras no banco (`delete_record`, `delete_records`): animal leva junto o próprio histórico; lote de confinamento leva junto entradas e tratos; lote com animais ativos, curral com lotes, dieta/produto já usados e fazenda com dados são bloqueados com mensagem explicando o que fazer.
+- **Limpar dados da fazenda** (somente proprietário, exige digitar o código da fazenda): apaga animais, lotes, pesagens, sanidade e confinamento de uma fazenda — útil para remover dados de teste/demonstração (`clear_farm_data`).
+- Permissão nova `records.delete` (proprietário e administrador da fazenda).
+
 ## [0.2.1] — 2026-12-14 — Publicação de testes
 ### Adicionado
 - Rota `/api/saude` (pública, sem segredos) que mostra se as variáveis do Supabase estão configuradas e se a API de autenticação aceita a chave pública. Ajuda a diagnosticar implantações na Vercel.

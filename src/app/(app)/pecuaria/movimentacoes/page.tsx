@@ -12,6 +12,7 @@ import { Table, THead, TBody, TR, TH, TD } from "@/components/ui/table";
 import { FilterBar, FilterField } from "@/components/app/filter-bar";
 import { Pagination, pageRange } from "@/components/app/pagination";
 import { EmptyState } from "@/components/app/empty-state";
+import { DeleteRecordButton } from "@/components/app/delete-record-button";
 import { formatDate, formatDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Movimentações" };
@@ -69,7 +70,7 @@ export default async function MovementsPage({ searchParams }: PageProps<"/pecuar
         ) : (
           <>
             <Table>
-              <THead><TR><TH>Data</TH><TH>Animal</TH><TH>Origem → Destino</TH>{multiFarm && <TH>Fazenda</TH>}<TH>Motivo</TH><TH>Registrado em</TH></TR></THead>
+              <THead><TR><TH>Data</TH><TH>Animal</TH><TH>Origem → Destino</TH>{multiFarm && <TH>Fazenda</TH>}<TH>Motivo</TH><TH>Registrado em</TH><TH /></TR></THead>
               <TBody>
                 {rows.map((m) => {
                   const animal = m.animal as unknown as { id: string; ear_tag: string } | null;
@@ -87,6 +88,10 @@ export default async function MovementsPage({ searchParams }: PageProps<"/pecuar
                       {multiFarm && <TD className="text-muted-foreground">{farmName.get(m.farm_id)}</TD>}
                       <TD>{m.reason ?? "—"}</TD>
                       <TD className="text-muted-foreground">{formatDateTime(m.created_at)}</TD>
+                      <TD className="text-right">{can(session, "records.delete", m.farm_id) && (
+                        <DeleteRecordButton compact entity="movement" id={m.id} label={`de ${formatDate(m.movement_date)} (${animal?.ear_tag ?? ""})`}
+                          details="Apaga apenas este registro do histórico: o animal continua no lote em que está hoje. Para corrigir o lote, faça uma nova movimentação." />
+                      )}</TD>
                     </TR>
                   );
                 })}

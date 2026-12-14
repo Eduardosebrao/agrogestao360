@@ -15,6 +15,7 @@ import { FilterBar, FilterField } from "@/components/app/filter-bar";
 import { Pagination, pageRange } from "@/components/app/pagination";
 import { EmptyState } from "@/components/app/empty-state";
 import { ANIMAL_STATUS_LABEL, formatDate, formatKg, formatNumber, SEX_LABEL } from "@/lib/format";
+import { DeleteRecordButton } from "@/components/app/delete-record-button";
 import { BulkBar, PageCheck, RowCheck, SelectionProvider } from "./bulk-selection";
 
 export const metadata: Metadata = { title: "Animais" };
@@ -47,6 +48,7 @@ export default async function AnimalsPage({ searchParams }: PageProps<"/pecuaria
   const perms = {
     move: can(session, "movements.write"), weigh: can(session, "weighings.write"),
     health: can(session, "health.write"), exit: can(session, "exits.write"),
+    remove: can(session, "records.delete"),
   };
   const selectable = onlyActive && Object.values(perms).some(Boolean);
   const exportQs = new URLSearchParams(Object.entries(filters).filter(([, v]) => v) as [string, string][]).toString();
@@ -133,8 +135,12 @@ export default async function AnimalsPage({ searchParams }: PageProps<"/pecuaria
                     <TD className="text-right">{a.age_months != null ? `${formatNumber(a.age_months)} m` : "—"}</TD>
                     <TD className="text-right font-medium">{formatKg(a.last_weight_kg)}</TD>
                     <TD className="text-muted-foreground">{formatDate(a.last_weighing_at)}</TD>
-                    <TD className="text-right">
+                    <TD className="whitespace-nowrap text-right">
                       <Link href={`/pecuaria/animais/${a.id}`} className={buttonVariants({ variant: "ghost", size: "sm" })}>Detalhes</Link>
+                      {can(session, "records.delete", a.farm_id) && (
+                        <DeleteRecordButton compact entity="animal" id={a.id!} label={a.ear_tag ?? ""}
+                          details="Pesagens, vacinações, movimentações e demais históricos deste animal também deixam de aparecer. Para venda ou morte, use Registrar saída." />
+                      )}
                     </TD>
                   </TR>
                 ))}

@@ -62,3 +62,11 @@ Decisões tomadas sem consulta para não travar o MVP. Todas podem ser revistas.
 33. Exportação limitada a 50.000 animais por arquivo, lida em páginas de 1.000 (limite do PostgREST).
 34. Agenda sanitária: uma previsão fica pendente até que o mesmo produto seja aplicado de novo no animal; mostra 30 dias à frente e atrasadas dos últimos 30 dias; animais inativos não aparecem.
 35. Ações em lote valem para animais da mesma fazenda e da página atual da listagem (até 20 por vez); para grupos maiores os formulários permitem filtrar por lote e "selecionar todos".
+
+## Exclusão de registros (EXT-04, 15/12/2026)
+36. Excluir = exclusão lógica (`deleted_at`). Nada é apagado fisicamente: o registro sai das telas e dos indicadores e fica na auditoria. Uma restauração, se necessária, é feita pelo suporte no banco.
+37. Só proprietário e administrador da fazenda excluem (`records.delete`). Pesagens mantêm a permissão `weighings.delete` (inclui o gerente), como já era.
+38. Excluir é para lançamento errado ou teste. Venda, morte ou perda continuam sendo *Saídas* (o animal fica no histórico e entra nos indicadores).
+39. Dependentes: animal leva pesagens, sanidade, movimentações, entradas em confinamento e saídas; lote de confinamento leva entradas e tratos. Lote com animais ativos, curral com lotes de confinamento, dieta/produto já usados e fazenda com animais/lotes/currais não podem ser excluídos (mensagem orienta: mover, inativar ou limpar).
+40. Excluir uma movimentação apaga só o registro do histórico; o animal continua no lote atual.
+41. "Limpar dados da fazenda" é só do proprietário e mantém a fazenda, usuários, equipamentos, produtos e dietas. Usuários não são excluídos: use *inativar* (preserva quem lançou cada registro).

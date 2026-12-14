@@ -14,6 +14,7 @@
 | 7 | Dashboards consolidado, rebanho e confinamento | ✅ |
 | 8 | Usuários/perfis/configurações, testes, documentação | ✅ |
 | 9 | Extensões EXT-01..03: saídas e mortes (+ mortalidade), ações em lote, importação/exportação CSV, agenda sanitária | ✅ |
+| 10 | EXT-04: exclusão de registros lançados por engano e limpeza dos dados de uma fazenda | ✅ |
 | — | Deploy de homologação (Supabase + Vercel) | ⏳ aguarda contas (README §3) |
 | — | Segunda entrega: app mobile, offline e sincronização (US-023/024), integração física de balanças | ⏳ |
 

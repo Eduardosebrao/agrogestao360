@@ -38,6 +38,7 @@ Pedidas pelo Eduardo após comparação com um sistema de referência (somente f
 | EXT-01 | Saídas e mortes | ✅ | Venda, morte, perda, transferência externa, outro; um ou vários animais; causa obrigatória para morte/perda; data não futura; animal sai do rebanho ativo e do confinamento; estorno; auditoria; permissão `exits.write`; libera a mortalidade da US-021. |
 | EXT-02 | Ações em lote e planilhas | ✅ | Seleção na listagem → trocar de lote, pesar (pesagem em lote), vacinar, vermifugar, registrar saída. Importação CSV com modelo, prévia e erros por linha (tudo ou nada). Exportação CSV com os filtros da tela. |
 | EXT-03 | Agenda sanitária no dashboard | ✅ | Próximas aplicações (30 dias) e atrasadas pendentes, por data/produto/lote, com atalho para registrar a aplicação. |
+| EXT-04 | Exclusão de registros lançados por engano | ✅ | Pedido de 14/12/2026. Exclusão lógica com confirmação e auditoria; somente proprietário/administrador (`records.delete`); dependentes excluídos juntos ou exclusão bloqueada com orientação; exclusão de animais em lote; "Limpar dados da fazenda" (proprietário, confirma digitando o código). Usuários continuam com *inativar* (não há exclusão). |
 
 ## Definição de Pronto — situação
 | Item | Situação |

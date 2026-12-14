@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DeleteRecordButton } from "@/components/app/delete-record-button";
 import { requireSession, hasTenantPermission } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/app/page-header";
@@ -16,6 +17,7 @@ export default async function ProductsPage() {
   const supabase = await createClient();
   const { data: products } = await supabase.from("health_products").select("*").is("deleted_at", null).order("kind").order("name");
   const canManage = hasTenantPermission(session, "health_products.manage");
+  const canDelete = hasTenantPermission(session, "records.delete");
   return (
     <>
       <PageHeader title="Vacinas e vermífugos" description="Cadastro auxiliar de produtos sanitários utilizados nos registros."
@@ -31,7 +33,8 @@ export default async function ProductsPage() {
                   <TD className="font-medium">{p.name}</TD><TD>{p.manufacturer ?? "—"}</TD><TD>{p.target ?? "—"}</TD><TD>{p.default_dose ?? "—"}</TD>
                   <TD className="text-right">{p.default_interval_days ? `${p.default_interval_days} dias` : "—"}</TD>
                   <TD><ActiveBadge active={p.active} /></TD>
-                  <TD className="text-right">{canManage && <ProductDialog product={p} />}</TD>
+                  <TD className="whitespace-nowrap text-right">{canManage && <ProductDialog product={p} />}
+                    {canDelete && <DeleteRecordButton compact entity="health_product" id={p.id} label={p.name} details="Só é possível excluir produtos que ainda não foram aplicados. Se já foi usado, prefira desmarcar Ativo em Editar." />}</TD>
                 </TR>
               ))}
             </TBody>
